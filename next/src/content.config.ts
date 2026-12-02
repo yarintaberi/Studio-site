@@ -9,6 +9,8 @@ const dresses = defineCollection({
     name: z.string(),
     category: z.enum(['bridal', 'evening']),
     year: z.number().default(2026),
+    /** which collection the gown belongs to: an id from src/lines.ts */
+    collection: z.string().default('denity-26'),
     order: z.number(),
     cover: z.string(),
     photos: z.array(z.string()).min(1),

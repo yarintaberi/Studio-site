@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { ui, link, dressNo, type Lang } from '../i18n';
+import { current } from '../lines';
 const { lang = 'he' } = Astro.props as { lang?: Lang };
 const t = ui[lang];
-const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+const dresses = (await getCollection('dresses', (d) => d.data.collection === current.id)).sort((a, b) => a.data.order - b.data.order);
 const count = (c: string) => dresses.filter((d) => d.data.category === c).length;
 const cats = [
   { key: 'all', label: t.col.all, n: dresses.length },
@@ -12,10 +13,10 @@ const cats = [
   { key: 'evening', label: t.cat.evening, n: count('evening') },
 ].filter((c) => c.key === 'all' || c.n > 0);
 ---
-<Base lang={lang} title={t.col.title} description={t.col.description}>
+<Base lang={lang} title={current.name} description={t.col.description}>
   <section class="col-head">
     <p class="col-count" data-reveal>{t.col.count(dresses.length)}</p>
-    <h1 data-rise>{t.col.title}</h1>
+    <h1 class="col-name-title" lang="en" data-rise>{current.name}</h1>
     <p class="col-sub" data-reveal>{t.col.sub}</p>
     {cats.length > 2 && (
       <div class="col-filter" role="group" aria-label={t.col.filter} data-reveal>

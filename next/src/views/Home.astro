@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import { getCollection } from 'astro:content';
 import { ui, link, pad, dressNo, type Lang } from '../i18n';
+import { current } from '../lines';
 const { lang = 'he' } = Astro.props as { lang?: Lang };
 const t = ui[lang];
-const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+const dresses = (await getCollection('dresses', (d) => d.data.collection === current.id)).sort((a, b) => a.data.order - b.data.order);
 const slides = ['front', 'bloro', 'coral', 'back'];
 const craft = [
   { src: '/images/beading.webp', en: 'Beading' },
@@ -15,7 +16,7 @@ const craft = [
   { src: '/images/bodice.webp', en: 'Bodice' },
 ].map((c, i) => ({ ...c, ...t.craft.items[i] }));
 const first = dresses[0];
-const collectionName = 'Denity 26';
+const collectionName = current.name;
 // only the first three gowns, and only a sliver of each
 const peek = dresses.slice(0, 3);
 ---
@@ -48,14 +49,14 @@ const peek = dresses.slice(0, 3);
     <p class="statement-text" data-focus>{t.statement}</p>
   </section>
 
-  <!-- 3. Collection teaser: three gowns seen only through narrow arched openings that widen a little as you scroll,
-       never all the way; the whole collection waits on its own page -->
-  <section class="tease" aria-labelledby="teaseTitle" data-drift="#EFE7DC">
+  <!-- 3. Collection teaser: the gowns wait in the dark; a soft pool of light wanders over them as you scroll
+       (or follows the pointer), so only part of a gown is ever seen. The whole collection waits on its own page. -->
+  <section class="tease" id="teaseSec" aria-labelledby="teaseTitle">
     <p class="tease-kicker" data-reveal>{t.tease.kicker}</p>
     <h2 class="tease-title" id="teaseTitle" lang="en" data-focus-in>{collectionName}</h2>
-    <a class="tease-slits" id="tease" href={link(lang, 'collections/')} aria-label={t.tease.go}>
+    <a class="tease-stage" id="tease" href={link(lang, 'collections/')} aria-label={t.tease.go}>
       {peek.map((d, i) => (
-        <span class="slit" data-i={i}><img src={d.data.cover} alt="" loading="lazy"></span>
+        <img class:list={['tease-img', { on: i === 0 }]} src={d.data.cover} alt="" loading="lazy">
       ))}
     </a>
     <p class="tease-line" data-focus>{t.tease.line(dresses.length)}</p>
