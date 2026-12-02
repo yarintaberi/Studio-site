@@ -9,9 +9,9 @@
   var $ = function (id) { return document.getElementById(id); };
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  var phone = function () { return innerWidth <= 760; };
 
-  var hero = $('hero'), mark = $('ahMark'), arch = $('ahArch');
+  var hero = $('hero'), mark = $('vhMark'), heroSlides = $('heroSlides');
+  var tease = $('tease'), slits = tease ? [].slice.call(tease.children) : [];
   var tFrame = $('tFrame'), tBack = $('tBack'), tSeam = $('tSeam'), turn = $('turn');
   var invite = $('invite'), inviteImg = $('inviteImg'), inviteCopy = $('inviteCopy');
   var craftAct = $('craftAct'), craft = $('craft');
@@ -44,13 +44,17 @@
     if (calm) travel = 0;
   }
 
-  var cur = { h: 0, t: 0, r: 0, c: 0 };
-  if (calm) cur = { h: 1, t: 1, r: 0, c: 1 };
+  var cur = { h: 0, t: 0, r: 0, c: 0, s: 0 };
+  if (calm) cur = { h: 0, t: 1, r: 0, c: 1, s: .6 };
 
   function targets() {
-    var vh = innerHeight, fr = tFrame.getBoundingClientRect(), ir = invite.getBoundingClientRect();
+    var vh = innerHeight, fr = tFrame.getBoundingClientRect(), ir = invite.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    var sr = tease ? tease.getBoundingClientRect() : { top: vh, height: 1 };
     return {
-      h: pinned(hero, .1),
+      // the hero is one screen tall and does not pin: it simply eases away as the page moves up
+      h: calm ? 0 : clamp(-hr.top / hr.height),
+      // the openings widen while the teaser crosses the screen, and stop well short of showing a whole gown
+      s: calm ? .6 : clamp((vh - sr.top) / (vh + sr.height * .5)),
       // the wipe runs while the frame's centre travels from just below the fold to 60% of the screen
       t: clamp((vh * 1.02 - (fr.top + fr.height / 2)) / (vh * .42)),
       r: travel ? pinned(craftAct, .08) : 0,
@@ -59,13 +63,24 @@
   }
 
   function paint() {
-    var ph = phone(), h = ease(cur.h);
-    mark.style.transform = ph
-      ? 'translate3d(0,' + (-h * 6).toFixed(2) + 'vh,0) scale(' + (1 - h * .1).toFixed(4) + ')'
-      : 'translate3d(0,' + (-h * 15).toFixed(2) + 'vh,0) scale(' + (1 - h * .22).toFixed(4) + ')';
-    var rise = (ph ? 44 : 46) * (1 - h), sc = (ph ? .84 : .8) + h * (ph ? .16 : .2);
-    arch.style.transform = 'translate3d(-50%,' + rise.toFixed(2) + 'vh,0) scale(' + sc.toFixed(4) + ')';
+    // the photograph drifts down a little slower than the page; the name softens back out of focus as it leaves
+    var h = cur.h;
+    heroSlides.style.transform = 'translate3d(0,' + (h * 22).toFixed(2) + 'vh,0) scale(' + (1 + h * .04).toFixed(4) + ')';
+    mark.style.opacity = clamp(1 - h * 1.8).toFixed(3);
+    mark.style.filter = h < .005 ? 'none' : 'blur(' + (h * 10).toFixed(2) + 'px)';
+    mark.style.transform = 'translate3d(0,' + (-h * 8).toFixed(2) + 'vh,0)';
     hero.style.setProperty('--h', h.toFixed(4));
+
+    slits.forEach(function (el, i) {
+      // pointing at an opening parts it a little further, easing there and back
+      el._hv = (el._hv || 0) + ((el.matches(':hover') ? .18 : 0) - (el._hv || 0)) * .12;
+      var o = ease(clamp(cur.s * 1.25 - i * .08)) + el._hv;
+      el.style.setProperty('--o', Math.min(1, o).toFixed(4));
+      var img = el.firstElementChild;
+      // each gown drifts at its own pace behind its opening and stays a touch soft, a glimpse rather than a look
+      img.style.transform = 'translate3d(0,' + ((.5 - cur.s) * (i === 1 ? -6 : 8)).toFixed(2) + '%,0) scale(' + (1.12 - o * .07).toFixed(4) + ')';
+      img.style.filter = 'blur(' + (3.5 - o * 2.5).toFixed(2) + 'px) saturate(.85)';
+    });
 
     var t = ease(cur.t);
     tBack.style.clipPath = 'inset(0 0 0 ' + ((1 - t) * 100).toFixed(2) + '%)';
@@ -125,39 +140,5 @@
   addEventListener('load', measure);
   measure();
   requestAnimationFrame(loop);
-
-  // collection index: on a mouse, the row's photo floats beside the pointer with a slight lean
-  var list = $('cindex'), float = $('ciFloat');
-  if (list && fine && !calm) {
-    var img = float.querySelector('img'), fx = 0, fy = 0, vx = 0, vy = 0, px = 0, py = 0, on = false, raf = 0;
-    // a soft spring rather than a fixed lag: the photo carries a little weight, like fabric catching up
-    var follow = function () {
-      vx = (vx + (px - fx) * .045) * .78; vy = (vy + (py - fy) * .045) * .78;
-      fx += vx; fy += vy;
-      var lean = Math.max(-7, Math.min(7, vx * .35));
-      // sits on the far side of the pointer from the names, centred on it vertically
-      var x = rtl ? fx - float.offsetWidth - 32 : fx + 32;
-      float.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (fy - float.offsetHeight / 2).toFixed(1) + 'px,0) rotate(' + lean.toFixed(2) + 'deg)';
-      raf = on || Math.abs(px - fx) + Math.abs(vx) > .5 ? requestAnimationFrame(follow) : 0;
-    };
-    list.addEventListener('pointermove', function (e) {
-      px = e.clientX; py = e.clientY;
-      if (!raf) raf = requestAnimationFrame(follow);
-    });
-    list.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('pointerenter', function (e) {
-        if (!on) { fx = px = e.clientX; fy = py = e.clientY; vx = vy = 0; }
-        on = true;
-        img.src = a.querySelector('.ci-thumb').src;
-        float.classList.add('on');
-        list.classList.add('hovering');
-        a.parentNode.classList.add('hot');
-      });
-      a.addEventListener('pointerleave', function () { a.parentNode.classList.remove('hot'); });
-    });
-    list.addEventListener('pointerleave', function () {
-      on = false; float.classList.remove('on'); list.classList.remove('hovering');
-    });
-  }
 
 })();
