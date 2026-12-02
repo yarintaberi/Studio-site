@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ui, link, dressNo, type Lang } from '../i18n';
+import { existsSync } from 'node:fs';
+// a 1000px copy next to a photo (name-1000.webp) lets phones load the lighter file
+const small = (src: string) => src.replace(/\.webp$/, '-1000.webp');
+const srcset = (src: string) => existsSync(`public${small(src)}`) ? `${small(src)} 1000w, ${src} 1600w` : undefined;
 const { lang = 'he', dress, next } = Astro.props as { lang?: Lang; dress: any; next?: any };
 const t = ui[lang];
 const d = dress.data;
@@ -20,7 +24,7 @@ const no = dressNo(d.order, d.year);
   <section class="dz-photos" aria-label={d.name}>
     {d.photos.map((src: string, i: number) => (
       <figure class="dz-photo" data-curtain style={i === 0 ? `view-transition-name:dress-${dress.id}` : undefined}>
-        <img src={src} alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
+        <img src={src} srcset={srcset(src)} sizes="(max-width:760px) 100vw, 760px" alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
       </figure>
     ))}
   </section>
