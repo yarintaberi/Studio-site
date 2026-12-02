@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import BookForm from '../components/BookForm.astro';
+import { ui, type Lang } from '../i18n';
+const { lang = 'he' } = Astro.props as { lang?: Lang };
+---
+<Base lang={lang} title={ui[lang].nav.appointment} noCta>
+  <div style="height:calc(60px + env(safe-area-inset-top,0px))"></div>
+  <BookForm lang={lang} />
+</Base>

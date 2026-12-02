@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, type Lang } from '../i18n';
+const { lang = 'he' } = Astro.props as { lang?: Lang };
+const a = ui[lang].atelier;
+const details = [['beading', 'Beading'], ['back-detail', 'Lace edge'], ['skirt', 'Tulle & florals'], ['profile', 'Halter neck']];
+---
+<Base lang={lang} title={a.title}>
+  <section class="about" style="padding-top:calc(84px + env(safe-area-inset-top,0px))">
+    <div class="about-media" data-parallax><img loading="lazy" decoding="async" src="/images/window.webp" alt={a.alt}></div>
+    <div class="about-text">
+      <p class="eyebrow" style="margin:0">THE DESIGNER</p>
+      <h1 data-rise style="font-size:clamp(34px,4vw,54px)">{a.title}</h1>
+      <p data-reveal>{a.p1}</p>
+      <p data-reveal>{a.p2}</p>
+      <p class="sign">Yarin Taberi</p>
+    </div>
+  </section>
+  <section class="details" aria-label="details" style="padding-top:6px">
+    {details.map(([img, en], i) => <figure data-reveal="mask"><img loading="lazy" decoding="async" src={`/images/${img}.webp`} alt={ui[lang].craft.items[i].alt}><figcaption>{en}</figcaption></figure>)}
+  </section>
+  <div style="height:clamp(80px,10vw,130px)"></div>
+</Base>

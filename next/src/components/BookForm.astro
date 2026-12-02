@@ -1,0 +1,21 @@
+---
+// Appointment request. Not connected to any service yet; site.js only validates it.
+import { ui, type Lang } from '../i18n';
+const { lang = 'he' } = Astro.props as { lang?: Lang };
+const f = ui[lang].form;
+---
+<section class="book" id="book">
+  <div class="book-inner">
+    <p class="eyebrow" data-reveal>APPOINTMENTS</p>
+    <h2 data-rise>{f.title}</h2>
+    <p>{f.intro}</p>
+    <form class="form" id="bookForm" novalidate data-missing={f.missing} data-soon={f.soon} data-about={f.about}>
+      <label class="field" for="f-name">{f.name}<input id="f-name" name="name" type="text" autocomplete="name" required></label>
+      <label class="field" for="f-phone">{f.phone}<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>
+      <label class="field" for="f-date">{f.date}<input id="f-date" name="date" type="date"></label>
+      <label class="field" for="f-type">{f.type}<select id="f-type" name="type">{f.types.map((o) => <option>{o}</option>)}</select></label>
+      <button type="submit">{f.send}</button>
+      <p class="form-note" id="formNote" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
