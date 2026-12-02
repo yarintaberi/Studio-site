@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import { getCollection } from 'astro:content';
 import { ui, link, pad, dressNo, type Lang } from '../i18n';
-import { current } from '../lines';
+import { current, upcoming } from '../lines';
 const { lang = 'he' } = Astro.props as { lang?: Lang };
 const t = ui[lang];
 const dresses = (await getCollection('dresses', (d) => d.data.collection === current.id)).sort((a, b) => a.data.order - b.data.order);
@@ -49,18 +49,29 @@ const peek = dresses.slice(0, 3);
     <p class="statement-text" data-focus>{t.statement}</p>
   </section>
 
-  <!-- 3. Collection teaser: the gowns wait in the dark; a soft pool of light wanders over them as you scroll
-       (or follows the pointer), so only part of a gown is ever seen. The whole collection waits on its own page. -->
-  <section class="tease" id="teaseSec" aria-labelledby="teaseTitle">
+  <!-- 3. Collection teaser: three gowns, each seen only from the top and fading into the plaster below,
+       coming into focus one after another like the words. The whole collection waits on its own page. -->
+  <section class="tease" aria-labelledby="teaseTitle">
     <p class="tease-kicker" data-reveal>{t.tease.kicker}</p>
     <h2 class="tease-title" id="teaseTitle" lang="en" data-focus-in>{collectionName}</h2>
-    <a class="tease-stage" id="tease" href={link(lang, 'collections/')} aria-label={t.tease.go}>
-      {peek.map((d, i) => (
-        <img class:list={['tease-img', { on: i === 0 }]} src={d.data.cover} alt="" loading="lazy">
+    <a class="tease-row" id="tease" href={link(lang, 'collections/')} aria-label={t.tease.go}>
+      {peek.map((d) => (
+        <span class="tease-ph"><img src={d.data.cover} alt="" loading="lazy"></span>
       ))}
     </a>
     <p class="tease-line" data-focus>{t.tease.line(dresses.length)}</p>
     <a class="tease-go" href={link(lang, 'collections/')} data-reveal>{t.tease.go} <span aria-hidden="true">{t.fwd}</span></a>
+  </section>
+
+  <!-- 3b. The next collection, announced only: a veil of tulle, out of focus, and one word -->
+  <section class="soon" aria-labelledby="soonTitle">
+    <div class="soon-veil" aria-hidden="true"><img src="/images/skirt.webp" alt="" loading="lazy"></div>
+    <div class="soon-copy">
+      <p class="soon-kicker" data-reveal>{t.soon.kicker}</p>
+      <h2 class="soon-title" id="soonTitle" lang="en" data-focus-in>{upcoming.name}</h2>
+      <p class="soon-word" lang="en" aria-hidden="true">SOON</p>
+      <p class="soon-line" data-reveal>{t.soon.line}</p>
+    </div>
   </section>
 
   <!-- 4. Signature: the same dress turns from front to back as it crosses the screen -->
