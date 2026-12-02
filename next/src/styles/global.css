@@ -1,5 +1,5 @@
 /* Layout: full-bleed photography, centered white logo floating over the hero, quiet cream bands of text between images */
-:root{
+:root{--spring:linear(0,.014,.051,.106,.172,.246,.324,.403,.48,.554,.624,.688,.746,.798,.844,.884,.918,.947,.971,.99,1.006,1.017,1.026,1.032,1.036,1.038,1.038,1.038,1.036,1.034,1.032,1.029,1.026,1.023,1.02,1.017,1.014,1.012,1.01,1.008,1);
   --plaster:#F3ECE3;
   --plaster-deep:#E8DDCF;
   --ink:#2A2521;
@@ -51,7 +51,7 @@ p{margin:0}
 .menu-backdrop{position:absolute;inset:0;background:rgba(42,37,33,.38);opacity:0;transition:opacity .5s var(--ease)}
 .menu-panel{position:absolute;top:0;bottom:0;right:0;width:min(420px,86vw);background:var(--plaster);color:var(--ink);
   display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) clamp(28px,4vw,48px) calc(32px + env(safe-area-inset-bottom,0px));
-  transform:translateX(100%);transition:transform .6s var(--ease);box-shadow:-20px 0 60px -30px rgba(0,0,0,.35);overflow-y:auto}
+  transform:translateX(100%);transition:transform .9s var(--spring);box-shadow:-20px 0 60px -30px rgba(0,0,0,.35);overflow-y:auto}
 .menu.open .menu-backdrop{opacity:1}
 .menu.open .menu-panel{transform:none}
 .menu-close{align-self:flex-start;margin-inline-start:-10px;background:none;border:0;width:44px;height:44px;cursor:pointer;color:var(--ink);position:relative}
@@ -67,7 +67,7 @@ p{margin:0}
 .menu-mark{width:56px;height:auto;margin:28px 0 0}
 .menu-foot{display:flex;flex-wrap:wrap;gap:24px;font-size:12.5px;letter-spacing:.14em;margin-top:40px}
 @media (prefers-reduced-motion: no-preference){
-  .menu nav a{opacity:0;transform:translateX(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .menu nav a{opacity:0;transform:translateX(18px);transition:opacity .6s var(--ease),transform 1s var(--spring)}
   .menu.open nav a{opacity:1;transform:none}
   .menu.open nav a:nth-child(1){transition-delay:.15s}
   .menu.open nav a:nth-child(2){transition-delay:.2s}
@@ -253,6 +253,9 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opa
              radial-gradient(35% 40% at 72% 60%,rgba(214,201,185,.7),transparent 70%),
              radial-gradient(30% 30% at 55% 20%,rgba(247,240,232,.9),transparent 70%)}
 @media (prefers-reduced-motion: no-preference){.mesh::before{animation:breathe 22s ease-in-out infinite alternate}}
+/* the living light (scripts/light.js) replaces the CSS light when WebGL is there */
+.mesh>canvas.light{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;opacity:0;transition:opacity 2.4s var(--ease)}
+.mesh.lit>canvas.light{opacity:1}
 @keyframes breathe{from{transform:translate3d(-4%,2%,0) rotate(0deg) scale(1)}to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.08)}}
 .text-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;letter-spacing:.08em;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 10px)/100% 1px no-repeat;transition:background-size .6s var(--ease)}
 .text-link:hover{background-size:0 1px;background-position:100% calc(100% - 10px)}

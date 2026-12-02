@@ -129,14 +129,16 @@
   // collection index: on a mouse, the row's photo floats beside the pointer with a slight lean
   var list = $('cindex'), float = $('ciFloat');
   if (list && fine && !calm) {
-    var img = float.querySelector('img'), fx = 0, fy = 0, px = 0, py = 0, on = false, raf = 0;
+    var img = float.querySelector('img'), fx = 0, fy = 0, vx = 0, vy = 0, px = 0, py = 0, on = false, raf = 0;
+    // a soft spring rather than a fixed lag: the photo carries a little weight, like fabric catching up
     var follow = function () {
-      fx += (px - fx) * .14; fy += (py - fy) * .14;
-      var lean = Math.max(-8, Math.min(8, (px - fx) * .08));
+      vx = (vx + (px - fx) * .045) * .78; vy = (vy + (py - fy) * .045) * .78;
+      fx += vx; fy += vy;
+      var lean = Math.max(-7, Math.min(7, vx * .35));
       // sits on the far side of the pointer from the names, centred on it vertically
       var x = rtl ? fx - float.offsetWidth - 32 : fx + 32;
       float.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (fy - float.offsetHeight / 2).toFixed(1) + 'px,0) rotate(' + lean.toFixed(2) + 'deg)';
-      raf = on || Math.abs(px - fx) > .5 ? requestAnimationFrame(follow) : 0;
+      raf = on || Math.abs(px - fx) + Math.abs(vx) > .5 ? requestAnimationFrame(follow) : 0;
     };
     list.addEventListener('pointermove', function (e) {
       px = e.clientX; py = e.clientY;
@@ -144,7 +146,7 @@
     });
     list.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('pointerenter', function (e) {
-        if (!on) { fx = px = e.clientX; fy = py = e.clientY; }
+        if (!on) { fx = px = e.clientX; fy = py = e.clientY; vx = vy = 0; }
         on = true;
         img.src = a.querySelector('.ci-thumb').src;
         float.classList.add('on');
