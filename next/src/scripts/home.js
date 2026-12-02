@@ -11,8 +11,7 @@
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
   var hero = $('hero'), mark = $('vhMark'), heroSlides = $('heroSlides');
-  var tease = $('tease'), teaseImgs = tease ? [].slice.call(tease.children) : [], shown = 0;
-  var lx = 50, ly = 20, px = -1, py = -1;
+  var tease = $('tease'), teasePhs = tease ? [].slice.call(tease.children) : [];
   var tFrame = $('tFrame'), tBack = $('tBack'), tSeam = $('tSeam'), turn = $('turn');
   var invite = $('invite'), inviteImg = $('inviteImg'), inviteCopy = $('inviteCopy');
   var craftAct = $('craftAct'), craft = $('craft');
@@ -46,16 +45,16 @@
   }
 
   var cur = { h: 0, t: 0, r: 0, c: 0, s: 0 };
-  if (calm) cur = { h: 0, t: 1, r: 0, c: 1, s: .6 };
+  if (calm) cur = { h: 0, t: 1, r: 0, c: 1, s: 1 };
 
   function targets() {
     var vh = innerHeight, fr = tFrame.getBoundingClientRect(), ir = invite.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-    var sr = tease ? $('teaseSec').getBoundingClientRect() : { top: vh, height: 1 };
+    var sr = tease ? tease.getBoundingClientRect() : { top: vh, height: 1 };
     return {
       // the hero is one screen tall and does not pin: it simply eases away as the page moves up
       h: calm ? 0 : clamp(-hr.top / hr.height),
-      // 0 as the teaser enters, 1 as it leaves
-      s: calm ? .5 : clamp((vh - sr.top) / (vh + sr.height)),
+      // 0 as the photos enter at the bottom, 1 once they reach the middle of the screen
+      s: calm ? 1 : clamp((vh - sr.top) / ((vh + sr.height) * .55)),
       // the wipe runs while the frame's centre travels from just below the fold to 60% of the screen
       t: clamp((vh * 1.02 - (fr.top + fr.height / 2)) / (vh * .42)),
       r: travel ? pinned(craftAct, .08) : 0,
@@ -72,17 +71,15 @@
     mark.style.transform = 'translate3d(0,' + (-h * 8).toFixed(2) + 'vh,0)';
     hero.style.setProperty('--h', h.toFixed(4));
 
-    if (tease && !calm) {
-      // the light drifts down the gown on a slow sway; on a mouse it follows the pointer instead
-      var tx = px >= 0 ? px : 50 + 26 * Math.sin(cur.s * Math.PI * 2.2);
-      var ty = py >= 0 ? py : 8 + cur.s * 84;
-      lx += (tx - lx) * .08; ly += (ty - ly) * .08;
-      tease.style.setProperty('--x', lx.toFixed(2) + '%');
-      tease.style.setProperty('--y', ly.toFixed(2) + '%');
-      // a different gown waits in the dark in each third of the way
-      var n = Math.min(teaseImgs.length - 1, Math.floor(cur.s * teaseImgs.length * .999));
-      if (n !== shown && n >= 0) { teaseImgs[shown].classList.remove('on'); teaseImgs[n].classList.add('on'); shown = n; }
-    }
+    // the three gowns come into focus one after another, the same blur-to-sharp the words use
+    var m = teasePhs.length;
+    teasePhs.forEach(function (el, i) {
+      var v = ease(clamp((cur.s * (m + 1.5) - i) / 1.5));
+      var img = el.firstElementChild;
+      img.style.opacity = (.15 + v * .85).toFixed(3);
+      img.style.filter = v >= .999 ? 'none' : 'blur(' + ((1 - v) * 14).toFixed(2) + 'px)';
+      img.style.transform = 'scale(' + (1.06 - v * .06).toFixed(4) + ')';
+    });
 
     var t = ease(cur.t);
     tBack.style.clipPath = 'inset(0 0 0 ' + ((1 - t) * 100).toFixed(2) + '%)';
@@ -137,13 +134,6 @@
     });
     paint();
     requestAnimationFrame(loop);
-  }
-  if (tease && fine && !calm) {
-    tease.addEventListener('pointermove', function (e) {
-      var r = tease.getBoundingClientRect();
-      px = (e.clientX - r.left) / r.width * 100; py = (e.clientY - r.top) / r.height * 100;
-    });
-    tease.addEventListener('pointerleave', function () { px = py = -1; });
   }
   addEventListener('resize', measure);
   addEventListener('load', measure);

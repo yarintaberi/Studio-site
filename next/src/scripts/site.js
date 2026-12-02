@@ -17,8 +17,9 @@
     var y = window.scrollY, vh = window.innerHeight;
     if (hero) header.classList.toggle('solid', y > hero.offsetHeight - header.offsetHeight);
     // header slips away while scrolling down, returns on the way up
-    header.classList.toggle('away', y > vh * 1.2 && y > lastY + 4 && menu.hidden);
-    if (y < lastY - 4) header.classList.remove('away');
+    // (only on larger screens: on a phone it stays put, so the strip under the clock always matches it)
+    if (innerWidth > 760 && y > vh * 1.2 && y > lastY + 4 && menu.hidden) header.classList.add('away');
+    else if (y < lastY - 4 || y <= vh * 1.2 || innerWidth <= 760) header.classList.remove('away');
     lastY = y;
     if (calm) return;
     if (hero) {
