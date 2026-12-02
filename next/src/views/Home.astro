@@ -43,6 +43,7 @@ const first = dresses[0];
 
   <!-- 2. Statement: words come into focus as you read down -->
   <section class="statement mesh" data-drift="#F3ECE3">
+    <img class="statement-mark" src="/images/monogram-emboss.png" alt="" aria-hidden="true" data-reveal>
     <p class="statement-text" data-focus>{t.statement}</p>
   </section>
 
@@ -83,7 +84,7 @@ const first = dresses[0];
     </div>
   </section>
 
-  <!-- 5. Handwork: on a computer the pointed sliver opens wide; on a phone scrolling down carries the row sideways -->
+  <!-- 5. Handwork: scrolling down carries the row sideways, each photo coming into focus as it reaches the middle -->
   <section class="craft" id="craftAct" aria-labelledby="craftTitle" data-drift="#E4D5C2">
     <div class="craft-stage">
       <div class="sec-head">
@@ -92,7 +93,7 @@ const first = dresses[0];
       </div>
       <ul class="craft-row" id="craft">
         {craft.map((c, i) => (
-          <li class={i === 0 ? 'open' : ''} tabindex="0">
+          <li>
             <img src={c.src} alt={c.alt} loading="lazy" decoding="async">
             <div class="craft-cap"><span class="en">{c.en}</span><span>{c.he}</span></div>
           </li>

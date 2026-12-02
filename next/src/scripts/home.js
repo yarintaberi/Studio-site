@@ -15,6 +15,7 @@
   var tFrame = $('tFrame'), tBack = $('tBack'), tSeam = $('tSeam'), turn = $('turn');
   var invite = $('invite'), inviteImg = $('inviteImg'), inviteCopy = $('inviteCopy');
   var craftAct = $('craftAct'), craft = $('craft');
+  var crafts = craft ? [].slice.call(craft.children) : [];
 
   // words come into focus one by one: split once, then each word reads its share of the block's progress
   var focusBlocks = [].slice.call(document.querySelectorAll('[data-focus]')).map(function (el) {
@@ -38,8 +39,9 @@
   }
   var travel = 0;
   function measure() {
-    travel = phone() && craft ? Math.max(0, craft.offsetWidth - craftAct.clientWidth) : 0;
+    travel = craft ? Math.max(0, craft.scrollWidth - craftAct.clientWidth) : 0;
     if (craftAct) craftAct.classList.toggle('pin', travel > 0 && !calm);
+    if (calm) travel = 0;
   }
 
   var cur = { h: 0, t: 0, r: 0, c: 0 };
@@ -73,6 +75,19 @@
 
     // right to left the row starts at the right edge and travels right; left to right it travels left
     craft.style.transform = travel ? 'translate3d(' + ((rtl ? 1 : -1) * cur.r * travel).toFixed(1) + 'px,0,0)' : '';
+    // each photo is soft at the edges of the screen and comes into focus as it reaches the middle
+    if (travel) {
+      var vw = innerWidth;
+      crafts.forEach(function (li) {
+        var r = li.getBoundingClientRect();
+        var c = Math.abs(r.left + r.width / 2 - vw / 2) / (vw / 2 + r.width / 2);
+        var v = ease(clamp((1 - c) * 1.7));
+        li.style.opacity = (.3 + v * .7).toFixed(3);
+        var img = li.firstElementChild;
+        img.style.filter = v >= .999 ? 'none' : 'blur(' + ((1 - v) * 7).toFixed(2) + 'px)';
+        img.style.transform = 'scale(' + (1.1 - v * .1).toFixed(4) + ')';
+      });
+    }
 
     var c = cur.c;
     inviteImg.style.transform = 'scale(' + (1.14 - c * .14).toFixed(4) + ')';
@@ -143,13 +158,4 @@
     });
   }
 
-  // handwork on a computer: the pointed or focused sliver opens
-  if (craft) {
-    var items = [].slice.call(craft.children);
-    var open = function (li) { items.forEach(function (x) { x.classList.toggle('open', x === li); }); };
-    items.forEach(function (li) {
-      li.addEventListener('pointerenter', function () { if (fine && !phone()) open(li); });
-      li.addEventListener('focus', function () { if (!phone()) open(li); });
-    });
-  }
 })();
