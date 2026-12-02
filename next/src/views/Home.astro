@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { getCollection } from 'astro:content';
+import { ui, link, pad, dressNo, type Lang } from '../i18n';
+const { lang = 'he' } = Astro.props as { lang?: Lang };
+const t = ui[lang];
+const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+const slides = ['front', 'bloro', 'coral', 'back'];
+const craft = [
+  { src: '/images/beading.webp', en: 'Beading' },
+  { src: '/images/back-detail.webp', en: 'Lace edge' },
+  { src: '/images/skirt.webp', en: 'Tulle & florals' },
+  { src: '/images/profile.webp', en: 'Halter neck' },
+  { src: '/images/bodice.webp', en: 'Bodice' },
+].map((c, i) => ({ ...c, ...t.craft.items[i] }));
+const first = dresses[0];
+---
+<Base lang={lang} heroLogo>
+
+  <!-- 1. Hero: the photo rises in an arch in front of the wordmark, in step with the scroll; slides crossfade inside it -->
+  <section class="ah" id="hero" aria-label={t.hero.label}>
+    <div class="ah-stage">
+      <div class="ah-back"><img src="/images/window.webp" alt="" fetchpriority="high"></div>
+      <div class="ah-mark" id="ahMark">
+        <Logo class="ah-logo" label="Yarin Taberi" />
+        <p>EVENING &amp; BRIDAL COUTURE</p>
+      </div>
+      <div class="ah-arch" id="ahArch">
+        <div class="ah-slides" id="heroSlides">
+          {slides.map((s, i) => (
+            <div class:list={['slide', { on: i === 0 }]}>
+              <img src={`/images/${s}.webp`} srcset={`/images/${s}-1000.webp 1000w, /images/${s}.webp 1600w`} sizes="(max-width:760px) 88vw, 52vh"
+                alt={t.hero.alts[i]} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined}>
+            </div>
+          ))}
+        </div>
+      </div>
+      <button class="hero-pause" id="heroPause" type="button" aria-label={t.pause} data-pause={t.pause} data-play={t.play} aria-pressed="false"><span></span></button>
+      <p class="ah-cue" aria-hidden="true"><span></span></p>
+    </div>
+  </section>
+
+  <!-- 2. Statement: words come into focus as you read down -->
+  <section class="statement mesh" data-drift="#F3ECE3">
+    <p class="statement-text" data-focus>{t.statement}</p>
+  </section>
+
+  <!-- 3. Collection index: numbered rows, the hovered row's photo floats beside the pointer -->
+  <section class="cindex" aria-labelledby="cindexTitle">
+    <div class="sec-head">
+      <h2 id="cindexTitle" data-rise>{t.collectionTitle}</h2>
+      <a class="text-link" href={link(lang, 'collections/')} data-reveal>{t.allDresses}</a>
+    </div>
+    <ol class="cindex-list" id="cindex">
+      {dresses.map((d) => (
+        <li data-reveal>
+          <a href={link(lang, `dresses/${d.id}/`)}>
+            <span class="ci-num">{dressNo(d.data.order, d.data.year)}</span>
+            <span class="ci-name en">{d.data.name}</span>
+            <span class="ci-cat">{t.cat[d.data.category]}</span>
+            <img class="ci-thumb" src={d.data.cover} alt="" loading="lazy">
+            <span class="ci-arrow" aria-hidden="true">{t.fwd}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="ci-float" id="ciFloat" aria-hidden="true"><img alt=""></div>
+  </section>
+
+  <!-- 4. Signature: the same dress turns from front to back as it crosses the screen -->
+  <section class="turn" id="turn" aria-label={t.turn.label} data-drift="#ECE2D5">
+    <div class="turn-frame" id="tFrame" data-reveal="mask">
+      <img src="/images/front-1000.webp" alt={t.turn.altFront} loading="lazy">
+      <img class="bk" id="tBack" src="/images/back-1000.webp" alt={t.turn.altBack} loading="lazy">
+      <i class="seam" id="tSeam"></i>
+    </div>
+    <div class="turn-copy">
+      <p class="turn-side"><span class="s1">{t.turn.front}</span><span class="s2">{t.turn.back}</span></p>
+      <h2 class="en">The Open Back</h2>
+      <p>{t.turn.text}</p>
+      <a class="text-link" href={first ? link(lang, `dresses/${first.id}/`) : link(lang, 'collections/')}>{t.turn.go}</a>
+    </div>
+  </section>
+
+  <!-- 5. Handwork: on a computer the pointed sliver opens wide; on a phone scrolling down carries the row sideways -->
+  <section class="craft" id="craftAct" aria-labelledby="craftTitle" data-drift="#E4D5C2">
+    <div class="craft-stage">
+      <div class="sec-head">
+        <h2 id="craftTitle" data-rise>{t.craft.title}</h2>
+        <p data-reveal>{t.craft.sub}</p>
+      </div>
+      <ul class="craft-row" id="craft">
+        {craft.map((c, i) => (
+          <li class={i === 0 ? 'open' : ''} tabindex="0">
+            <img src={c.src} alt={c.alt} loading="lazy" decoding="async">
+            <div class="craft-cap"><span class="en">{c.en}</span><span>{c.he}</span></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. A bride's words -->
+  <section class="words mesh" aria-label={t.words.label} data-drift="#F3ECE3">
+    <blockquote data-focus>{t.words.quote}</blockquote>
+    <cite data-reveal>{t.words.cite}</cite>
+  </section>
+
+  <!-- 7. Close: a short pin; the photo settles and the invitation rises into place -->
+  <section class="invite" id="invite" aria-label={t.invite.label}>
+    <div class="invite-stage">
+      <img id="inviteImg" src="/images/coral.webp" srcset="/images/coral-1000.webp 1000w, /images/coral.webp 1600w" sizes="100vw" alt={t.invite.alt} loading="lazy">
+      <div class="invite-copy" id="inviteCopy">
+        <p class="en">BY APPOINTMENT</p>
+        <h2>{t.invite.title}</h2>
+        <a class="btn-line" href={link(lang, 'appointment/')}>{t.invite.button}</a>
+      </div>
+    </div>
+  </section>
+
+  <script>import '../scripts/home.js';</script>
+</Base>

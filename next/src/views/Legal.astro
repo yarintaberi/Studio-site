@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, type Lang } from '../i18n';
+const { lang = 'he', page } = Astro.props as { lang?: Lang; page: 'accessibility' | 'privacy' };
+const t = ui[lang];
+---
+<Base lang={lang} title={t[page]}>
+  <section class="page-head"><h1>{t[page]}</h1></section>
+  <div class="prose"><p>{t.legal[page]}</p></div>
+</Base>

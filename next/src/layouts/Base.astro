@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { ui, link, type Lang } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Lang;
+  /** home page: the big wordmark sits in the hero, so the header's small logo waits until the hero has passed */
+  heroLogo?: boolean;
+  /** pages that end with their own invitation leave out the footer's */
+  noCta?: boolean;
+}
+const { title, lang = 'he', heroLogo = false, noCta = false } = Astro.props;
+const t = ui[lang];
+const description = Astro.props.description ?? t.description;
+const fullTitle = title ? `${title} | Yarin Taberi` : t.siteTitle;
+const instagram = 'https://www.instagram.com/taberistudio/';
+const whatsapp = 'https://wa.me/972522939346';
+// the same page in the other language
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length).replace(/^\/(en\/?)?/, '');
+const otherHref = link(t.other.lang as Lang, here);
+const showCta = !heroLogo && !noCta;
+const nav = [
+  ['', t.nav.home, 'HOME'],
+  ['collections/', t.nav.collection, 'COLLECTION'],
+  ['bespoke/', t.nav.bespoke, 'BESPOKE'],
+  ['atelier/', t.nav.atelier, 'THE ATELIER'],
+  ['appointment/', t.nav.appointment, 'APPOINTMENTS'],
+];
+---
+<!doctype html>
+<html lang={lang} dir={t.dir}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="alternate" hreflang={t.other.lang} href={otherHref}>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/oxe0xsz.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Assistant:wght@200;300;400;500&display=swap">
+</head>
+<body>
+  <header class:list={['site-header', { 'hero-logo': heroLogo }]} id="header">
+    <button class="menu-btn" id="menuOpen" type="button" aria-label={t.menuOpen} aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="logo" href={link(lang)} aria-label={t.homeLabel}><img src="/images/logo.svg" alt="Yarin Taberi"></a>
+    <a class="book-link" href={link(lang, 'appointment/')}>{t.book}</a>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <div class="menu-backdrop" data-close></div>
+    <aside class="menu-panel" role="dialog" aria-modal="true" aria-label={t.menu}>
+      <button class="menu-close" id="menuClose" type="button" aria-label={t.menuClose}><span></span><span></span></button>
+      <nav aria-label={t.menu}>
+        {nav.map(([p, label, en]) => <a href={link(lang, p)}>{label}{lang === 'he' && <small>{en}</small>}</a>)}
+      </nav>
+      <div class="menu-foot">
+        <a href={instagram} target="_blank" rel="noopener">INSTAGRAM</a>
+        <a href={whatsapp} target="_blank" rel="noopener">WHATSAPP</a>
+        <a href={otherHref} lang={t.other.lang}>{t.other.label}</a>
+      </div>
+    </aside>
+  </div>
+
+  <main id="top">
+    <slot />
+  </main>
+
+  <footer>
+    {showCta && (
+      <a class="foot-cta" href={link(lang, 'appointment/')}>
+        <span>{t.footCta}</span>
+        <span class="foot-cta-go">{t.footGo} {t.fwd}</span>
+      </a>
+    )}
+    <div class="foot-main">
+      <Logo class="foot-mark" label="Yarin Taberi" />
+      <nav aria-label="social">
+        <a href={instagram} target="_blank" rel="noopener">INSTAGRAM</a>
+        <a href={whatsapp} target="_blank" rel="noopener">WHATSAPP</a>
+        <a href={otherHref} lang={t.other.lang}>{t.other.label}</a>
+      </nav>
+    </div>
+    <div class="foot-legal">
+      <span>© {new Date().getFullYear()} Yarin Taberi</span>
+      <a href={link(lang, 'accessibility/')}>{t.accessibility}</a>
+      <a href={link(lang, 'privacy/')}>{t.privacy}</a>
+    </div>
+  </footer>
+
+  <script src="../scripts/site.js"></script>
+</body>
+</html>

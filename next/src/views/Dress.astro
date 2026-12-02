@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, link, dressNo, type Lang } from '../i18n';
+const { lang = 'he', dress, next } = Astro.props as { lang?: Lang; dress: any; next?: any };
+const t = ui[lang];
+const d = dress.data;
+const no = dressNo(d.order, d.year);
+---
+<Base lang={lang} title={`${d.name} ${no}`} description={d.line}>
+  <a class="dz-back" href={link(lang, 'collections/')}><span aria-hidden="true">{t.back}</span>{t.dress.back}</a>
+
+  <section class="dz-intro">
+    <p class="dz-no">{no}</p>
+    <h1 class="dz-name" aria-label={d.name}>
+      {[...d.name].map((ch: string, i: number) => <span class="ch" aria-hidden="true" style={`--i:${i}`}>{ch}</span>)}
+    </h1>
+    <i class="dz-rule" aria-hidden="true"></i>
+  </section>
+
+  <section class="dz-photos" aria-label={d.name}>
+    {d.photos.map((src: string, i: number) => (
+      <figure class="dz-photo" data-curtain style={i === 0 ? `view-transition-name:dress-${dress.id}` : undefined}>
+        <img src={src} alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
+      </figure>
+    ))}
+  </section>
+
+  <p class="dz-line" lang="en" data-focus>{d.line}</p>
+
+  <nav class="dz-ends" aria-label={t.col.title}>
+    {next && next.id !== dress.id && (
+      <a class="dz-next" href={link(lang, `dresses/${next.id}/`)}>
+        <small>{t.dress.next} · {dressNo(next.data.order, next.data.year)}</small>
+        <span class="en">{next.data.name}</span>
+      </a>
+    )}
+    <a class="text-link" href={link(lang, 'collections/')}>{t.dress.back}</a>
+  </nav>
+
+  <script>import '../scripts/dress.js';</script>
+</Base>
