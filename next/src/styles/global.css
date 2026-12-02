@@ -418,6 +418,8 @@ body{transition:background-color .2s linear}
 .col-filter sup{font-size:10px;margin-inline-start:4px}
 .col-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(56px,6.5vw,104px);align-items:start;max-width:1320px;margin:0 auto;padding:0 var(--gutter) clamp(120px,14vw,200px)}
 .col-card{display:block;min-width:0}
+/* laid like stones: the middle column sits half a step lower; every gap stays the same */
+.col-card:nth-child(3n+2){margin-top:clamp(90px,11vw,180px)}
 .col-ph{position:relative;overflow:hidden;background:var(--plaster-deep);aspect-ratio:3/4;border-radius:0;transition:border-radius 1s var(--ease)}
 /* each gown arrives on its own, one after another, even when several enter the screen together */
 @media (prefers-reduced-motion: no-preference){
@@ -457,25 +459,14 @@ body{transition:background-color .2s linear}
 .gal{position:relative;display:grid;gap:clamp(64px,10vw,160px);padding:0 var(--gutter);max-width:1320px;margin:0 auto}
 .g{margin:0;position:relative;display:grid;gap:12px}
 .g-frame{overflow:hidden;background:var(--plaster-deep)}
-.g img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;will-change:transform,filter}
-.g figcaption{font-family:var(--body);font-size:11.5px;letter-spacing:.2em;color:var(--ink-soft);font-variant-numeric:lining-nums tabular-nums}
+/* every photograph whole, at its own proportions: nothing cropped */
+.g img{width:100%;height:auto;display:block;will-change:filter}
 .g-arch{justify-self:center;width:min(100%,640px)}
 .g-arch .g-frame{border-radius:999px 999px 0 0}
-.g-start{justify-self:start;width:min(62%,560px)}
-.g-end{justify-self:end;width:min(62%,560px)}
-.g-end figcaption{justify-self:end}
-.g-center{justify-self:center;width:min(78%,600px)}
-.g-center figcaption{justify-self:center}
-.g-arch figcaption{justify-self:center}
+.g-start{justify-self:start;width:min(64%,580px)}
+.g-end{justify-self:end;width:min(64%,580px)}
+.g-center{justify-self:center;width:min(64%,580px)}
 /* one photo breaks out to the full width of the screen, settling from a slow zoom */
-.g-bleed{width:100vw;margin-inline:calc(50% - 50vw)}
-.g-bleed img{aspect-ratio:16/10;max-height:92vh}
-.g-bleed figcaption{padding-inline:var(--gutter)}
-.gal-count{position:fixed;z-index:4;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:var(--gutter);display:flex;gap:14px;align-items:baseline;
-  font-size:12px;letter-spacing:.16em;color:var(--ink-soft);opacity:0;transition:opacity .6s ease;pointer-events:none;font-variant-numeric:lining-nums tabular-nums}
-.gal-count .en{font-size:16px;letter-spacing:.02em;color:var(--ink)}
-.gal-count b{font-weight:400;color:var(--ink)}
-.gal-count.on{opacity:1}
 @media (prefers-reduced-motion: no-preference){
   .g-arch .g-frame{animation:focusIn 1.8s var(--ease) .6s both}
   .dz-seal{opacity:0;transition:opacity 1.4s ease,filter 1.4s ease;filter:blur(6px)}
@@ -484,8 +475,7 @@ body{transition:background-color .2s linear}
 @keyframes focusIn{from{opacity:0;filter:blur(16px)}to{opacity:1;filter:none}}
 @media (max-width:760px){
   .gal{padding:0 14px;gap:56px}
-  .g-start,.g-end{width:84%}
-  .g-center{width:92%}
+  .g-start,.g-end,.g-center{width:86%}
 }
 .dz-close{display:grid;justify-items:center;gap:28px;margin-top:clamp(90px,12vw,170px);padding:0 var(--gutter)}
 .dz-seal{width:clamp(56px,5vw,72px);height:auto}
@@ -509,6 +499,8 @@ body{transition:background-color .2s linear}
 
 @media (max-width:760px){
   .col-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 22px}
+  .col-card:nth-child(3n+2){margin-top:0}
+  .col-card:nth-child(even){margin-top:90px}
   .col-meta{flex-direction:column;align-items:flex-start;gap:2px;padding-top:12px}
   .col-name{font-size:22px}
   .dz-back{top:calc(70px + env(safe-area-inset-top,0px))}
