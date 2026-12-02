@@ -6,7 +6,7 @@ const base = process.env.BASE || '/';
 
 export default defineConfig({
   // replace with the real domain before launch
-  site: 'https://example.com',
+  site: process.env.SITE || 'https://yarintaberi.github.io', // the real domain goes here before launch
   base,
   i18n: {
     defaultLocale: 'he',

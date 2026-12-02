@@ -28,7 +28,7 @@ const cats = [
 
   <section class="col-grid" id="colGrid" aria-label={t.col.label}>
     {dresses.map((d, i) => (
-      <a class="col-card" href={link(lang, `dresses/${d.id}/`)} data-cat={d.data.category} data-reveal="mask">
+      <a class="col-card" href={link(lang, `dresses/${d.id}/`)} data-cat={d.data.category} data-seq>
         <div class="col-ph" style={`view-transition-name:dress-${d.id}`}>
           <img src={d.data.cover} alt={d.data.alt[lang]} loading={i < 3 ? 'eager' : 'lazy'} decoding="async">
           {d.data.photos[1] && <img class="alt" src={d.data.photos[1]} alt="" loading="lazy" decoding="async">}
