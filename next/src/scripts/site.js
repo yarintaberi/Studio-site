@@ -1,7 +1,7 @@
 // Header state, menu, parallax and reveal-on-scroll. Transform and opacity only; nothing moves under reduced motion.
 (function () {
   var header = document.getElementById('header');
-  var hero = document.querySelector('.hero, .ah');
+  var hero = document.querySelector('.hero, .ah, .vh');
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menuOpen');
   var closeBtn = document.getElementById('menuClose');
@@ -48,7 +48,7 @@
   if (!calm && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion');
     var counts = new Map();
-    document.querySelectorAll('[data-reveal],[data-rise]').forEach(function (el) {
+    document.querySelectorAll('[data-reveal],[data-rise],[data-focus-in]').forEach(function (el) {
       var n = counts.get(el.parentNode) || 0;
       el.style.setProperty('--d', Math.min(n, 5) * 70 + 'ms');
       counts.set(el.parentNode, n + 1);
@@ -58,7 +58,7 @@
         if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    document.querySelectorAll('[data-reveal],[data-rise]').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('[data-reveal],[data-rise],[data-focus-in]').forEach(function (el) { io.observe(el); });
   }
 
   // drawer: un-hide, then add .open on the next frame so it slides in; reverse on close

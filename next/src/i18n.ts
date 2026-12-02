@@ -19,7 +19,8 @@ export const ui = {
       label: 'פתיחה',
     },
     statement: 'שמלות ערב וכלה בתפירה אישית, נבנות על הגוף שלך. כל שמלה מתחילה בשיחה ונגמרת במדידה האחרונה, כך שאין שתי שמלות זהות.',
-    collectionTitle: 'הקולקציה', allDresses: 'לכל השמלות',
+    collectionTitle: 'הקולקציה',
+    tease: { kicker: 'הקולקציה החדשה', go: 'לקולקציה', line: (n: number) => `${n} שמלות. רק מבט ראשון.` },
     cat: { bridal: 'כלה', evening: 'ערב' } as Record<string, string>,
     turn: { label: 'השמלה מלפנים ומאחור', front: 'מלפנים', back: 'מאחור', text: 'רקמת חרוזים שחורה על טול בגוון עור, נבנית שורה אחר שורה.', go: 'לשמלה', altFront: 'השמלה מלפנים', altBack: 'אותה שמלה מאחור, גב חשוף' },
     craft: {
@@ -80,7 +81,8 @@ export const ui = {
       label: 'Opening',
     },
     statement: 'Evening and bridal gowns, made to measure and built on your body. Every gown begins with a conversation and ends at the final fitting, so no two are ever alike.',
-    collectionTitle: 'The Collection', allDresses: 'View all',
+    collectionTitle: 'The Collection',
+    tease: { kicker: 'The new collection', go: 'View the collection', line: (n: number) => `${n} pieces. Only a first glance.` },
     cat: { bridal: 'Bridal', evening: 'Evening' } as Record<string, string>,
     turn: { label: 'The gown from front to back', front: 'Front', back: 'Back', text: 'Black beading on nude tulle, built row by row.', go: 'View the gown', altFront: 'The gown from the front', altBack: 'The same gown from the back, open back' },
     craft: {
