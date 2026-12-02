@@ -1,17 +1,16 @@
-// Gown page. The reel holds one photo at a time: as the visitor scrolls, the current photo softens and lifts away
-// while the next comes into focus, the same blur-to-sharp the text uses. It moves only while they scroll.
-// On a mouse a light smoothing softens wheel steps; on touch it follows the finger directly.
+// Gown page. Photos stand one under another; each comes into focus as it rises into view (the same blur-to-sharp
+// the words use), drifts a little slower than the page for depth, and the full-width photo settles from a slow zoom.
+// Everything reads the scroll position, so it moves only while the visitor scrolls.
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function ease(t) { return t * t * (3 - 2 * t); }
+  var pad = function (n) { return String(n).padStart(2, '0'); };
 
-  var reel = document.getElementById('reel');
-  var shots = [].slice.call(document.querySelectorAll('.reel-shot'));
-  var glow = [].slice.call(document.querySelectorAll('.reel-ambient img'));
-  var marks = [].slice.call(document.querySelectorAll('.reel-index li'));
-  var n = shots.length;
+  var gal = document.getElementById('gal');
+  var figs = [].slice.call(document.querySelectorAll('.g'));
+  var count = document.getElementById('galCount'), now = document.getElementById('galNow');
 
   // the closing line comes into focus word by word, like everywhere else
   var line = document.querySelector('[data-focus]'), spans = [];
@@ -25,48 +24,45 @@
       spans.push(s);
     });
   }
-  if (calm || !reel) return;
-  reel.classList.add('live');
 
-  var cur = 0, lineCur = 0;
-  function target() {
-    var r = reel.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-    return clamp(-r.top / span) * (n - 1);
-  }
-  function paint(p) {
-    shots.forEach(function (img, i) {
-      var d = p - i, u = Math.abs(d);
-      // each photo rests in full focus for the middle of its stretch, then hands over
-      var v = ease(clamp((0.78 - u) / 0.56));
-      img.style.opacity = v.toFixed(3);
-      img.style.filter = v >= 1 ? 'none' : 'blur(' + ((1 - v) * 14).toFixed(2) + 'px)';
-      img.style.transform = 'translate3d(0,' + (-d * 2.2).toFixed(3) + 'vh,0) scale(' + (1.05 - v * .05).toFixed(4) + ')';
-      if (glow[i]) glow[i].style.opacity = (v * .55).toFixed(3);
+  var state = figs.map(function () { return calm ? 1 : 0; }), lineCur = calm ? 1 : 0;
+  function frame() {
+    var vh = innerHeight, k = calm || !fine ? 1 : .2, at = 0;
+    figs.forEach(function (f, i) {
+      var r = f.getBoundingClientRect();
+      if (r.top < vh * .55) at = i;
+      if (calm) return;
+      // 0 as the photo's top enters at the bottom of the screen, 1 once it has risen 60% of the way up
+      var target = i === 0 ? 1 : clamp((vh - r.top) / (vh * .6));
+      state[i] += (target - state[i]) * k;
+      var v = ease(state[i]);
+      var img = f.querySelector('img');
+      f.style.opacity = (.0 + v).toFixed(3);
+      img.style.filter = v >= .999 ? 'none' : 'blur(' + ((1 - v) * 12).toFixed(2) + 'px)';
+      // depth: the picture drifts inside its frame as the frame crosses the screen
+      var mid = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+      var zoom = f.classList.contains('g-bleed') ? 1.22 - v * .1 - clamp(.5 - mid) * .12 : 1.1 - v * .06;
+      img.style.transform = 'translate3d(0,' + (mid * -40).toFixed(1) + 'px,0) scale(' + zoom.toFixed(4) + ')';
+      f.style.transform = 'translate3d(0,' + ((1 - v) * 40).toFixed(1) + 'px,0)';
     });
-    var at = Math.round(p);
-    marks.forEach(function (m, i) {
-      m.classList.toggle('on', i === at);
-      m.style.setProperty('--fill', clamp(1 - Math.abs(p - i)).toFixed(3));
-    });
-  }
-  function loop() {
-    var t = target(), k = fine ? .18 : 1;
-    cur += (t - cur) * k;
-    if (Math.abs(t - cur) < .0005) cur = t;
-    paint(cur);
+    if (count && gal) {
+      var gr = gal.getBoundingClientRect();
+      count.classList.toggle('on', gr.top < vh * .5 && gr.bottom > vh * .6);
+      now.textContent = pad(at + 1);
+    }
     if (spans.length) {
-      var r = line.getBoundingClientRect(), vh = innerHeight;
-      var lt = clamp((vh - r.top) / ((vh + r.height) * .5));
+      var lr = line.getBoundingClientRect();
+      var lt = clamp((vh - lr.top) / ((vh + lr.height) * .5));
       lineCur += (lt - lineCur) * k;
       var m = spans.length;
       spans.forEach(function (s, i) {
-        var v = clamp((lineCur * (m + 3) - i) / 3);
-        s.style.opacity = (.16 + v * .84).toFixed(3);
-        s.style.filter = v >= 1 ? 'none' : 'blur(' + ((1 - v) * 4).toFixed(2) + 'px)';
+        var w = clamp((lineCur * (m + 3) - i) / 3);
+        s.style.opacity = (.16 + w * .84).toFixed(3);
+        s.style.filter = w >= 1 ? 'none' : 'blur(' + ((1 - w) * 4).toFixed(2) + 'px)';
       });
     }
-    requestAnimationFrame(loop);
+    if (!calm) requestAnimationFrame(frame);
   }
-  paint(0);
-  requestAnimationFrame(loop);
+  if (calm) { addEventListener('scroll', frame, { passive: true }); frame(); }
+  else requestAnimationFrame(frame);
 })();
