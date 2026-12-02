@@ -3,30 +3,83 @@ import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const dresses = await getCollection('dresses');
-  return dresses.map((d) => ({ params: { slug: d.id }, props: { dress: d } }));
+  const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+  return dresses.map((d, i) => ({
+    params: { slug: d.id },
+    props: { dress: d, next: dresses[(i + 1) % dresses.length], index: i, total: dresses.length },
+  }));
 }
-const { dress } = Astro.props;
+const { dress, next, index, total } = Astro.props;
 const { Content } = await render(dress);
 const d = dress.data;
+const pad = (n: number) => String(n).padStart(2, '0');
+const cat = d.category === 'bridal' ? 'כלה' : 'ערב';
+const ask = `https://wa.me/972522939346?text=${encodeURIComponent(`שלום, אשמח לשמוע על השמלה ${d.name}`)}`;
 ---
-<Base title={d.name}>
-  <section class="dress">
-    <div class="dress-photos">
-      {d.photos.map((src, i) => (
-        <img src={src} alt={`${d.nameHe}, תמונה ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} data-reveal={i === 0 ? undefined : 'mask'}>
-      ))}
+<Base title={d.name} description={d.details}>
+  <article class="dp">
+    <!-- gallery: a vertical stack on a computer, a swipe row on a phone; any photo opens full screen -->
+    <div class="dp-gallery">
+      <div class="dp-track" id="dpTrack" tabindex="0" aria-label={`תמונות של ${d.name}`}>
+        {d.photos.map((src, i) => (
+          <button class="dp-shot" type="button" data-i={i} aria-label={`הגדלת תמונה ${i + 1} מתוך ${d.photos.length}`}
+            style={i === 0 ? `view-transition-name:dress-${dress.id}` : undefined}>
+            <img src={src} alt={`${d.name}, תמונה ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
+          </button>
+        ))}
+      </div>
+      {d.photos.length > 1 && <p class="dp-counter en" aria-hidden="true"><span id="dpNow">01</span> / {pad(d.photos.length)}</p>}
     </div>
-    <div class="dress-info">
-      <p class="eyebrow" style="margin:0">{d.category === 'bridal' ? 'BRIDAL' : 'EVENING'}</p>
-      <h1>{d.name}</h1>
-      <p class="he">{d.nameHe}</p>
-      <div><Content /></div>
-      <dl>
-        {d.fabric && <><dt>בד</dt><dd>{d.fabric}</dd></>}
-        {d.details && <><dt>פרטים</dt><dd>{d.details}</dd></>}
-      </dl>
-      <a class="btn" href="/appointment/">לקביעת פגישה</a>
+
+    <div class="dp-info">
+      <nav class="dp-crumb" aria-label="מיקום"><a href="/collections/">הקולקציה</a><span aria-hidden="true">/</span><span>{cat}</span></nav>
+      <p class="dp-index en">{pad(index + 1)} / {pad(total)}</p>
+      <h1 class="en">{d.name}</h1>
+      <p class="dp-he">{d.nameHe}</p>
+      <div class="dp-text"><Content /></div>
+
+      {d.photos.length > 1 && (
+        <ol class="dp-thumbs" aria-label="מעבר לתמונה">
+          {d.photos.map((src, i) => (
+            <li><button type="button" data-go={i} aria-label={`תמונה ${i + 1}`} class={i === 0 ? 'on' : ''}><img src={src} alt="" loading="lazy"></button></li>
+          ))}
+        </ol>
+      )}
+
+      <div class="dp-acc">
+        {d.fabric && <details open><summary>הבד</summary><p>{d.fabric}</p></details>}
+        {d.details && <details><summary>הפרטים</summary><p>{d.details}</p></details>}
+        <details><summary>התאמה אישית</summary><p>כל שמלה נתפרת לפי המידות שלך, ואפשר להתאים בה גזרה, אורך, בד וצבע בפגישה באטלייה.</p></details>
+      </div>
+
+      <div class="dp-cta">
+        <a class="btn" href={`/appointment/?dress=${encodeURIComponent(d.name)}`}>קביעת פגישה על השמלה</a>
+        <a class="text-link" href={ask} target="_blank" rel="noopener">שאלה בווטסאפ</a>
+      </div>
     </div>
-  </section>
+  </article>
+
+  {next && next.id !== dress.id && (
+    <a class="dp-next" href={`/dresses/${next.id}/`}>
+      <span class="dp-next-label">השמלה הבאה</span>
+      <span class="dp-next-name en">{next.data.name}</span>
+      <img src={next.data.cover} alt="" loading="lazy">
+    </a>
+  )}
+
+  <dialog class="lightbox" id="lightbox" aria-label={`${d.name}, תצוגה מלאה`}>
+    <div class="lb-track" id="lbTrack">
+      {d.photos.map((src, i) => <figure><img src={src} alt={`${d.name}, תמונה ${i + 1}`} loading="lazy"></figure>)}
+    </div>
+    <button class="lb-close" type="button" id="lbClose" aria-label="סגירה"><span></span><span></span></button>
+    {d.photos.length > 1 && (
+      <>
+        <button class="lb-nav lb-prev" type="button" id="lbPrev" aria-label="התמונה הקודמת">→</button>
+        <button class="lb-nav lb-next" type="button" id="lbNext" aria-label="התמונה הבאה">←</button>
+        <p class="lb-count en" aria-live="polite"><span id="lbNow">01</span> / {pad(d.photos.length)}</p>
+      </>
+    )}
+  </dialog>
+
+  <script>import '../../scripts/dress.js';</script>
 </Base>

@@ -1,100 +1,140 @@
 ---
 import Base from '../layouts/Base.astro';
-import BookForm from '../components/BookForm.astro';
+import Logo from '../components/Logo.astro';
+import { getCollection } from 'astro:content';
+const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+const craft = [
+  { src: '/images/beading.webp', en: 'Beading', he: 'רקמת חרוזים בעבודת יד', alt: 'רקמת חרוזים בחזית השמלה' },
+  { src: '/images/back-detail.webp', en: 'Lace edge', he: 'שולי תחרה בגב', alt: 'שולי תחרה בגב השמלה' },
+  { src: '/images/skirt.webp', en: 'Tulle & florals', he: 'טול ופרחים תפורים', alt: 'חצאית טול עם פרחים תפורים' },
+  { src: '/images/profile.webp', en: 'Halter neck', he: 'צווארון תחרה', alt: 'צווארון הולטר מתחרה' },
+  { src: '/images/bodice.webp', en: 'Bodice', he: 'מחוך מובנה', alt: 'מחוך שחור מובנה' },
+];
+const steps = [
+  { t: 'פגישת היכרות', p: 'נכיר, נדבר על האירוע, על הסגנון שלך ועל מה שאת מדמיינת.', img: '/images/window.webp', alt: 'חלון קשתי ואור על קיר טיח באטלייה' },
+  { t: 'סקיצה ובדים', p: 'עיצוב אישי, בחירת בדים, תחרות ורקמות מתוך הספרייה של האטלייה.', img: '/images/beading.webp', alt: 'רקמת חרוזים' },
+  { t: 'מדידות', p: 'השמלה נבנית ומתדייקת על הגוף שלך, מדידה אחר מדידה.', img: '/images/profile.webp', alt: 'צווארון הולטר מתחרה' },
+  { t: 'מסירה', p: 'השמלה מוכנה, מגוהצת וארוזה, ואת מוכנה לרגע שלך.', img: '/images/front.webp', alt: 'שמלת ערב שחורה רקומה' },
+];
 ---
-<Base>
+<Base heroLogo>
 
-  <section class="hero">
-    <!-- slides crossfade; a <video> can replace any slide's <img> later -->
-    <div class="hero-media" id="heroSlides">
-      <div class="slide on"><img fetchpriority="high" src="/images/front.webp" srcset="/images/front-1000.webp 1000w, /images/front.webp 1600w" sizes="100vw" alt="שמלת ערב שחורה רקומה חרוזים, באור חלון"></div>
-      <div class="slide"><img src="/images/bloro.webp" srcset="/images/bloro-1000.webp 1000w, /images/bloro.webp 1600w" sizes="100vw" alt="שמלת סטרפלס עם חצאית שקופה רקומה" loading="lazy"></div>
-      <div class="slide"><img src="/images/coral.webp" srcset="/images/coral-1000.webp 1000w, /images/coral.webp 1600w" sizes="100vw" alt="שמלת ערב בגוון קורל" loading="lazy"></div>
-      <div class="slide"><img src="/images/back.webp" srcset="/images/back-1000.webp 1000w, /images/back.webp 1600w" sizes="100vw" alt="גב חשוף בשמלת הולטר רקומה" loading="lazy"></div>
-    </div>
-    <button class="hero-pause" id="heroPause" type="button" aria-label="עצירת החלפת התמונות" aria-pressed="false"><span></span></button>
-    <div class="hero-caption">
-      <p>EVENING &amp; BRIDAL COUTURE</p>
-      <a href="#collections">לגלות את הקולקציה</a>
-    </div>
-  </section>
-
-  <section class="band">
-    <p class="eyebrow" data-reveal>THE ATELIER</p>
-    <h1 class="lead" data-reveal>שמלות ערב וכלה בתפירה אישית, נבנות על הגוף שלך.</h1>
-    <p class="body" data-reveal>כל שמלה מתחילה בשיחה ונגמרת במדידה האחרונה. בדים נבחרים, רקמות בעבודת יד וגזרה שנבנית במיוחד עבורך, כך שאין שתי שמלות זהות.</p>
-  </section>
-
-  <section class="tiles" id="collections" aria-label="קולקציות">
-    <a class="tile" data-reveal="mask" href="/collections/">
-      <img loading="lazy" decoding="async" src="/images/bodice.webp" alt="מחוך שחור מובנה">
-      <div class="tile-label"><span>Bridal</span><span>כלה</span></div>
-    </a>
-    <a class="tile" data-reveal="mask" href="/collections/">
-      <img loading="lazy" decoding="async" src="/images/back.webp" srcset="/images/back-1000.webp 1000w, /images/back.webp 1600w" sizes="(max-width: 760px) 100vw, 60vw" alt="שמלת ערב עם גב חשוף">
-      <div class="tile-label"><span>Evening</span><span>ערב</span></div>
-    </a>
-    <a class="tile" data-reveal="mask" href="/bespoke/">
-      <img loading="lazy" decoding="async" src="/images/bloro.webp" srcset="/images/bloro-1000.webp 1000w, /images/bloro.webp 1600w" sizes="(max-width: 760px) 100vw, 60vw" alt="שמלת סטרפלס עם חצאית שקופה רקומה">
-      <div class="tile-label"><span>Bespoke</span><span>תפירה אישית</span></div>
-    </a>
-  </section>
-
-  <section class="band">
-    <p class="eyebrow" data-reveal>COLLECTION 01</p>
-    <h2 class="lead" data-reveal>[שם הקולקציה]</h2>
-    <p class="body" data-reveal>[שתיים-שלוש שורות על ההשראה לקולקציה: תקופה, מקום, תחושה. למשל האור שנכנס מחלון קשתי אל קיר טיח ישן.]</p>
-  </section>
-
-  <section class="wide" data-parallax>
-    <img loading="lazy" decoding="async" src="/images/back.webp" srcset="/images/back-1000.webp 1000w, /images/back.webp 1600w" sizes="(max-width: 760px) 100vw, 60vw" alt="גב חשוף בשמלת הולטר רקומה">
-    <div class="wide-note">
-      <p>The Open Back</p>
-      <p>רקמת חרוזים שחורה על טול בגוון עור, נבנית שורה אחר שורה.</p>
+  <!-- 1. Hero: the photo rises in an arch in front of the wordmark, slides crossfade inside it -->
+  <section class="ah" id="hero" aria-label="פתיחה">
+    <div class="ah-stage">
+      <div class="ah-back"><img src="/images/window.webp" alt="" fetchpriority="high"></div>
+      <div class="ah-mark" id="ahMark">
+        <Logo class="ah-logo" label="Yarin Taberi" />
+        <p>EVENING &amp; BRIDAL COUTURE</p>
+      </div>
+      <div class="ah-arch" id="ahArch">
+        <div class="ah-slides" id="heroSlides">
+          <div class="slide on"><img fetchpriority="high" src="/images/front.webp" srcset="/images/front-1000.webp 1000w, /images/front.webp 1600w" sizes="(max-width:760px) 92vw, 52vh" alt="שמלת ערב שחורה רקומה חרוזים, באור חלון"></div>
+          <div class="slide"><img src="/images/bloro.webp" srcset="/images/bloro-1000.webp 1000w, /images/bloro.webp 1600w" sizes="(max-width:760px) 92vw, 52vh" alt="שמלת סטרפלס עם חצאית שקופה רקומה" loading="lazy"></div>
+          <div class="slide"><img src="/images/coral.webp" srcset="/images/coral-1000.webp 1000w, /images/coral.webp 1600w" sizes="(max-width:760px) 92vw, 52vh" alt="שמלת ערב בגוון קורל" loading="lazy"></div>
+          <div class="slide"><img src="/images/back.webp" srcset="/images/back-1000.webp 1000w, /images/back.webp 1600w" sizes="(max-width:760px) 92vw, 52vh" alt="גב חשוף בשמלת הולטר רקומה" loading="lazy"></div>
+        </div>
+      </div>
+      <button class="hero-pause" id="heroPause" type="button" aria-label="עצירת החלפת התמונות" aria-pressed="false"><span></span></button>
+      <p class="ah-cue" aria-hidden="true"><span></span></p>
     </div>
   </section>
 
-  <section class="band">
-    <p class="eyebrow" data-reveal>MADE BY HAND</p>
-    <h2 class="lead" data-reveal>הפרטים הקטנים הם השמלה.</h2>
+  <!-- 2. Statement: words come into focus as you read down -->
+  <section class="statement mesh">
+    <p class="statement-text" data-focus>שמלות ערב וכלה בתפירה אישית, נבנות על הגוף שלך. כל שמלה מתחילה בשיחה ונגמרת במדידה האחרונה, כך שאין שתי שמלות זהות.</p>
   </section>
 
-  <section class="details" aria-label="פרטי עבודת יד">
-    <figure data-reveal="mask"><img loading="lazy" decoding="async" src="/images/beading.webp" alt="רקמת חרוזים בחזית השמלה"><figcaption>Beading</figcaption></figure>
-    <figure data-reveal="mask"><img loading="lazy" decoding="async" src="/images/back-detail.webp" alt="שולי תחרה בגב השמלה"><figcaption>Lace edge</figcaption></figure>
-    <figure data-reveal="mask"><img loading="lazy" decoding="async" src="/images/skirt.webp" alt="חצאית טול עם פרחים תפורים"><figcaption>Tulle &amp; florals</figcaption></figure>
-    <figure data-reveal="mask"><img loading="lazy" decoding="async" src="/images/profile.webp" alt="צווארון הולטר מתחרה"><figcaption>Halter neck</figcaption></figure>
-  </section>
-
-  <section class="process" id="process">
-    <div class="process-head">
-      <p class="eyebrow" data-reveal>BESPOKE</p>
-      <h2 data-reveal>הדרך לשמלה שלך</h2>
+  <!-- 3. Collection index: numbered rows, the hovered row's photo leans in beside the pointer -->
+  <section class="cindex" aria-labelledby="cindexTitle">
+    <div class="sec-head">
+      <h2 id="cindexTitle" data-reveal>הקולקציה</h2>
+      <a class="text-link" href="/collections/" data-reveal>לכל השמלות</a>
     </div>
-    <ol class="steps">
-      <li data-reveal><p class="num">I</p><h3>פגישת היכרות</h3><p>נכיר, נדבר על האירוע, על הסגנון שלך ועל מה שאת מדמיינת.</p></li>
-      <li data-reveal><p class="num">II</p><h3>סקיצה ובדים</h3><p>עיצוב אישי, בחירת בדים, תחרות ורקמות מתוך הספרייה של האטלייה.</p></li>
-      <li data-reveal><p class="num">III</p><h3>מדידות</h3><p>השמלה נבנית ומתדייקת על הגוף שלך, מדידה אחר מדידה.</p></li>
-      <li data-reveal><p class="num">IV</p><h3>מסירה</h3><p>השמלה מוכנה, מגוהצת וארוזה, ואת מוכנה לרגע שלך.</p></li>
+    <ol class="cindex-list" id="cindex">
+      {dresses.map((d, i) => (
+        <li data-reveal>
+          <a href={`/dresses/${d.id}/`} data-img={d.data.cover}>
+            <span class="ci-num">{pad(i + 1)}</span>
+            <span class="ci-name">{d.data.name}</span>
+            <span class="ci-cat">{d.data.category === 'bridal' ? 'כלה' : 'ערב'}</span>
+            <img class="ci-thumb" src={d.data.cover} alt="" loading="lazy">
+            <span class="ci-arrow" aria-hidden="true">←</span>
+          </a>
+        </li>
+      ))}
     </ol>
+    <div class="ci-float" id="ciFloat" aria-hidden="true"><img alt=""></div>
   </section>
 
-  <section class="about" id="about">
-    <div class="about-media" data-parallax><img loading="lazy" decoding="async" src="/images/window.webp" alt="חלון קשתי ואור על קיר טיח באטלייה"></div>
-    <div class="about-text">
-      <p class="eyebrow" style="margin:0">THE DESIGNER</p>
-      <h2 data-reveal>האטלייה</h2>
-      <p>[פסקה עליך: מאיפה באת, איפה למדת, מה מוביל אותך בעיצוב ולמה בחרת בתפירה אישית.]</p>
-      <p class="sign">Yarin Taberi</p>
+  <!-- 4. Signature: the same dress turns from front to back as it crosses the screen -->
+  <section class="turn" id="turn" aria-label="השמלה מלפנים ומאחור">
+    <div class="turn-frame" id="tFrame">
+      <img src="/images/front-1000.webp" alt="השמלה מלפנים" loading="lazy">
+      <img class="bk" id="tBack" src="/images/back-1000.webp" alt="אותה שמלה מאחור, גב חשוף" loading="lazy">
+      <i class="seam" id="tSeam"></i>
+    </div>
+    <div class="turn-copy">
+      <p class="turn-side"><span class="s1">מלפנים</span><span class="s2">מאחור</span></p>
+      <h2 class="en">The Open Back</h2>
+      <p>רקמת חרוזים שחורה על טול בגוון עור, נבנית שורה אחר שורה.</p>
+      <a class="text-link" href={dresses[0] ? `/dresses/${dresses[0].id}/` : '/collections/'}>לשמלה</a>
     </div>
   </section>
 
-  <section class="brides" aria-label="הכלות שלנו">
-    <p class="eyebrow" data-reveal>OUR BRIDES</p>
-    <blockquote data-reveal>[ציטוט אמיתי של כלה או לקוחה, משפט או שניים]</blockquote>
+  <!-- 5. Handwork: narrow slivers, the one you point at opens wide -->
+  <section class="craft" aria-labelledby="craftTitle">
+    <div class="sec-head">
+      <h2 id="craftTitle" data-reveal>הפרטים הקטנים הם השמלה.</h2>
+      <p data-reveal>כל פרט נתפר ביד, באטלייה.</p>
+    </div>
+    <ul class="craft-row" id="craft">
+      {craft.map((c, i) => (
+        <li class={i === 0 ? 'open' : ''} tabindex="0">
+          <img src={c.src} alt={c.alt} loading="lazy" decoding="async">
+          <div class="craft-cap"><span class="en">{c.en}</span><span>{c.he}</span></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 6. Bespoke: steps scroll past a photo that stays put and changes with each step -->
+  <section class="journey" aria-labelledby="journeyTitle">
+    <div class="journey-media" aria-hidden="true">
+      {steps.map((s, i) => <img class={i === 0 ? 'on' : ''} src={s.img} alt="" loading="lazy">)}
+    </div>
+    <div class="journey-text">
+      <h2 id="journeyTitle" data-reveal>הדרך לשמלה שלך</h2>
+      <ol class="journey-steps" id="journey">
+        {steps.map((s, i) => (
+          <li class={i === 0 ? 'on' : ''}>
+            <span class="num">{['I', 'II', 'III', 'IV'][i]}</span>
+            <h3>{s.t}</h3>
+            <p>{s.p}</p>
+            <img class="journey-inline" src={s.img} alt={s.alt} loading="lazy">
+          </li>
+        ))}
+      </ol>
+      <a class="text-link" href="/bespoke/">על תפירה אישית</a>
+    </div>
+  </section>
+
+  <!-- 7. A bride's words -->
+  <section class="words mesh" aria-label="הכלות שלנו">
+    <blockquote data-focus>[ציטוט אמיתי של כלה או לקוחה, משפט או שניים]</blockquote>
     <cite data-reveal>[שם הכלה]</cite>
   </section>
 
+  <!-- 8. Close: invitation over a photo that settles as it arrives -->
+  <section class="invite" id="invite" aria-label="פגישה">
+    <img id="inviteImg" src="/images/coral.webp" srcset="/images/coral-1000.webp 1000w, /images/coral.webp 1600w" sizes="100vw" alt="שמלת ערב בגוון קורל" loading="lazy">
+    <div class="invite-copy" id="inviteCopy">
+      <p class="en">BY APPOINTMENT</p>
+      <h2>פגישה פרטית באטלייה</h2>
+      <a class="btn-line" href="/appointment/">קביעת פגישה</a>
+    </div>
+  </section>
 
-  <BookForm />
+  <script>import '../scripts/home.js';</script>
 </Base>

@@ -2,19 +2,44 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 const dresses = (await getCollection('dresses')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+const count = (c: string) => dresses.filter((d) => d.data.category === c).length;
+const cats = [
+  { key: 'all', label: 'הכל', n: dresses.length },
+  { key: 'bridal', label: 'כלה', n: count('bridal') },
+  { key: 'evening', label: 'ערב', n: count('evening') },
+].filter((c) => c.key === 'all' || c.n > 0);
 ---
-<Base title="הקולקציה">
-  <section class="page-head">
-    <p class="eyebrow" data-reveal>COLLECTION</p>
+<Base title="הקולקציה" description="הקולקציה של Yarin Taberi: שמלות ערב וכלה בתפירה אישית.">
+  <section class="col-head">
+    <p class="col-count" data-reveal>{dresses.length} שמלות</p>
     <h1 data-reveal>הקולקציה</h1>
-    <p data-reveal>[משפט קצר על הקולקציה]</p>
+    <p class="col-sub" data-reveal>[משפט קצר על הקולקציה: ההשראה, החומרים, התחושה]</p>
+    {cats.length > 2 && (
+      <div class="col-filter" role="group" aria-label="סינון לפי סוג" data-reveal>
+        {cats.map((c, i) => (
+          <button type="button" data-filter={c.key} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}<sup>{c.n}</sup></button>
+        ))}
+      </div>
+    )}
   </section>
-  <section class="grid" aria-label="שמלות">
-    {dresses.map((d) => (
-      <a class="card" href={`/dresses/${d.id}/`} data-reveal="mask">
-        <div class="ph"><img src={d.data.cover} alt={d.data.details ?? d.data.nameHe} loading="lazy"></div>
-        <p><span>{d.data.name}</span><span>{d.data.category === 'bridal' ? 'כלה' : 'ערב'}</span></p>
+
+  <section class="col-grid" id="colGrid" aria-label="שמלות">
+    {dresses.map((d, i) => (
+      <a class={`col-card v${i % 4}`} href={`/dresses/${d.id}/`} data-cat={d.data.category} data-reveal="mask">
+        <div class="col-ph" style={`view-transition-name:dress-${d.id}`}>
+          <img src={d.data.cover} alt={d.data.details ?? d.data.nameHe} loading={i < 2 ? 'eager' : 'lazy'} decoding="async">
+          {d.data.photos[1] && <img class="alt" src={d.data.photos[1]} alt="" loading="lazy" decoding="async">}
+        </div>
+        <div class="col-meta">
+          <span class="col-num en">{pad(i + 1)}</span>
+          <span class="col-name en">{d.data.name}</span>
+          <span class="col-cat">{d.data.category === 'bridal' ? 'כלה' : 'ערב'}</span>
+        </div>
       </a>
     ))}
   </section>
+
+  <div class="cursor-tag" id="cursorTag" aria-hidden="true">לצפייה</div>
+  <script>import '../scripts/collection.js';</script>
 </Base>

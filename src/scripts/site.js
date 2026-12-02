@@ -1,7 +1,7 @@
 // Header state, menu, parallax and reveal-on-scroll. Transform and opacity only; nothing moves under reduced motion.
 (function () {
   var header = document.getElementById('header');
-  var hero = document.querySelector('.hero');
+  var hero = document.querySelector('.hero, .ah');
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menuOpen');
   var closeBtn = document.getElementById('menuClose');
@@ -102,6 +102,17 @@
   // the form has no backend yet; it only validates
   var form = document.getElementById('bookForm');
   if (form) {
+    // arriving from a dress page: name the dress above the form and keep it with the request
+    var dress = new URLSearchParams(location.search).get('dress');
+    if (dress) {
+      var tag = document.createElement('p');
+      tag.className = 'form-dress';
+      tag.textContent = 'בקשה לפגישה על השמלה ' + dress;
+      form.parentNode.insertBefore(tag, form);
+      var hid = document.createElement('input');
+      hid.type = 'hidden'; hid.name = 'dress'; hid.value = dress;
+      form.appendChild(hid);
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = document.getElementById('formNote');
