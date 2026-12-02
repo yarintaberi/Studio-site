@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ui, link, dressNo, type Lang } from '../i18n';
+import { ui, link, dressNo, pad, type Lang } from '../i18n';
 import { existsSync } from 'node:fs';
 // a 1000px copy next to a photo (name-1000.webp) lets phones load the lighter file
 const small = (src: string) => src.replace(/\.webp$/, '-1000.webp');
@@ -9,8 +9,10 @@ const { lang = 'he', dress, next } = Astro.props as { lang?: Lang; dress: any; n
 const t = ui[lang];
 const d = dress.data;
 const no = dressNo(d.order, d.year);
+const photos: string[] = d.photos;
+const share = d.cover.replace(/^\/images\//, '');
 ---
-<Base lang={lang} title={`${d.name} ${no}`} description={d.line}>
+<Base lang={lang} title={`${d.name} ${no}`} description={d.line} ogImage={share}>
   <a class="dz-back" href={link(lang, 'collections/')}><span aria-hidden="true">{t.back}</span>{t.dress.back}</a>
 
   <section class="dz-intro">
@@ -21,15 +23,32 @@ const no = dressNo(d.order, d.year);
     <i class="dz-rule" aria-hidden="true"></i>
   </section>
 
-  <section class="dz-photos" aria-label={d.name}>
-    {d.photos.map((src: string, i: number) => (
-      <figure class="dz-photo" data-curtain style={i === 0 ? `view-transition-name:dress-${dress.id}` : undefined}>
-        <img src={src} srcset={srcset(src)} sizes="(max-width:760px) 100vw, 760px" alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
-      </figure>
-    ))}
+  <!-- The reel: one framed photo at a time on a held stage. Scrolling brings the next one into focus
+       as the last one softens away, the way the text comes into focus; a quiet index keeps the place. -->
+  <section class="reel" id="reel" style={`--n:${photos.length}`} aria-label={d.name}>
+    <div class="reel-stage">
+      <div class="reel-ambient" aria-hidden="true">
+        {photos.map((src, i) => <img src={srcset(src) ? small(src) : src} alt="" loading={i === 0 ? 'eager' : 'lazy'} data-i={i}>)}
+      </div>
+      <div class="reel-frame" style={`view-transition-name:dress-${dress.id}`}>
+        {photos.map((src, i) => (
+          <img class="reel-shot" src={src} srcset={srcset(src)} sizes="(max-width:760px) 92vw, 60vh" data-i={i}
+            alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i < 2 ? 'eager' : 'lazy'} decoding="async">
+        ))}
+      </div>
+      {photos.length > 1 && (
+        <ol class="reel-index" aria-hidden="true">
+          {photos.map((_, i) => <li data-i={i}><span>{pad(i + 1)}</span><i></i></li>)}
+        </ol>
+      )}
+      <p class="reel-caption" aria-hidden="true"><span class="en">{d.name}</span><span class="dz-no">{no}</span></p>
+    </div>
   </section>
 
-  <p class="dz-line" lang="en" data-focus>{d.line}</p>
+  <div class="dz-close" data-reveal>
+    <img class="dz-seal" src="/images/monogram-ink.png" alt="" aria-hidden="true">
+    <p class="dz-line" lang="en" data-focus>{d.line}</p>
+  </div>
 
   <nav class="dz-ends" aria-label={t.col.title}>
     {next && next.id !== dress.id && (

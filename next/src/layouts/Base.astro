@@ -11,8 +11,10 @@ interface Props {
   heroLogo?: boolean;
   /** pages that end with their own invitation leave out the footer's */
   noCta?: boolean;
+  /** image shown when the page is shared; defaults to the monogram card */
+  ogImage?: string;
 }
-const { title, lang = 'he', heroLogo = false, noCta = false } = Astro.props;
+const { title, lang = 'he', heroLogo = false, noCta = false, ogImage = 'og.jpg' } = Astro.props;
 const t = ui[lang];
 const description = Astro.props.description ?? t.description;
 const fullTitle = title ? `${title} | Yarin Taberi` : t.siteTitle;
@@ -39,7 +41,12 @@ const nav = [
   <title>{fullTitle}</title>
   <meta name="description" content={description}>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/images/logo.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={new URL(`${base}/images/${ogImage}`, Astro.site).href}>
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang={t.other.lang} href={otherHref}>
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/oxe0xsz.css">
@@ -63,6 +70,7 @@ const nav = [
       <nav aria-label={t.menu}>
         {nav.map(([p, label, en]) => <a href={link(lang, p)}>{label}{lang === 'he' && <small>{en}</small>}</a>)}
       </nav>
+      <img class="menu-mark" src="/images/monogram-ink.png" alt="" aria-hidden="true">
       <div class="menu-foot">
         <a href={instagram} target="_blank" rel="noopener">INSTAGRAM</a>
         <a href={whatsapp} target="_blank" rel="noopener">WHATSAPP</a>
