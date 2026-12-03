@@ -1,35 +1,12 @@
-# Yarin Taberi – אתר הסטודיו
+# Yarin Taberi: the website
 
-אתר שמלות ערב וכלה בתפירה אישית. בנוי ב-[Astro](https://astro.build), בעברית (מימין לשמאל), עם מקום לגרסה באנגלית.
+Astro, static, Hebrew (right to left) with a full English version under `/en/`. No front-end framework and no animation
+libraries: the motion is plain CSS and small scripts in `src/scripts`, so the pages can move to any host or platform.
+It is built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
 
-## הרצה מקומית
+- Every visible string is in `src/i18n.ts`, Hebrew and English side by side. A change to one language goes to the other in the same edit.
+- Pages in `src/pages` (Hebrew) and `src/pages/en` (English) are thin wrappers around `src/views`.
+- One markdown file per dress in `src/content/dresses`: name, order and year (shown as 01/26), photos, one English line.
+- Collections are listed in `src/lines.ts` (the current one first, plus the one announced as coming soon); each dress names its collection.
 
-```bash
-npm install
-npm run dev      # תצוגה מקומית בכתובת http://localhost:4321
-npm run build    # בנייה לתיקיית dist
-```
-
-## איפה מה
-
-| מה | איפה |
-|---|---|
-| עיצוב (צבעים, פונטים, אנימציות) | `src/styles/global.css` |
-| כותרת, תפריט, פוטר | `src/layouts/Base.astro` |
-| דף הבית | `src/pages/index.astro` |
-| שמלות (קובץ לכל שמלה) | `src/content/dresses/*.md` |
-| תמונות | `public/images/` |
-| טופס פגישה | `src/components/BookForm.astro` (עוד לא מחובר לשירות שליחה) |
-| התנהגות (תפריט, גלילה, אנימציות) | `src/scripts/site.js` |
-
-## הוספת שמלה
-
-יוצרים קובץ חדש ב-`src/content/dresses/`, למשל `my-dress.md`, מעתיקים את המבנה מקובץ קיים, ומשנים שם, תמונות ופרטים. השמלה מופיעה אוטומטית בעמוד הקולקציה ומקבלת עמוד משלה.
-
-## לפני פרסום
-
-- להחליף את `site` ב-`astro.config.mjs` לדומיין האמיתי
-- להסיר את `noindex` מ-`src/layouts/Base.astro`
-- להשלים הצהרת נגישות ומדיניות פרטיות
-- לחבר את טופס הפגישה
-- טקסטים בסוגריים מרובעים `[...]` מחכים לתוכן אמיתי
+Run locally: `npm ci && npm run dev`.
