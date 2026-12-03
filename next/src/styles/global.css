@@ -438,13 +438,13 @@ body{transition:background-color .2s linear}
 .col-filter button{font:inherit;font-size:14px;letter-spacing:.06em;color:var(--ink-soft);background:none;border:1px solid transparent;border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer;transition:border-color .4s ease,color .4s ease}
 .col-filter button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
 .col-filter sup{font-size:10px;margin-inline-start:4px}
-.col-grid{display:flex;align-items:flex-start;gap:var(--cg);max-width:1320px;margin:0 auto;padding:0 var(--gutter) clamp(120px,14vw,200px);--cg:clamp(40px,5vw,80px)}
-/* laid like stones: the script deals the gowns into columns, each to the shortest one; every gap is the same */
+.col-grid{display:flex;align-items:flex-start;gap:var(--cg);max-width:1320px;margin:0 auto;padding:0 var(--gutter) clamp(120px,14vw,200px);--cg:clamp(64px,7.5vw,128px)}
+/* laid like stones: every frame the same size, every gap the same, and every second column set half a step lower */
 .col-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--cg)}
 .col-grid:not(.laid){display:block;columns:3;column-gap:var(--cg)}
 .col-grid:not(.laid) .col-card{break-inside:avoid;margin-bottom:var(--cg)}
 .col-card{display:block;min-width:0}
-.col-ph{position:relative;overflow:hidden;background:var(--plaster-deep);aspect-ratio:var(--ar,3/4);border-radius:0;transition:border-radius 1s var(--ease)}
+.col-ph{position:relative;overflow:hidden;background:var(--plaster-deep);aspect-ratio:3/4;border-radius:0;transition:border-radius 1s var(--ease)}
 /* each gown arrives on its own, one after another, even when several enter the screen together */
 @media (prefers-reduced-motion: no-preference){
   html.motion .col-card[data-seq]{opacity:0;transform:translateY(26px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease)}
@@ -488,11 +488,11 @@ body{transition:background-color .2s linear}
 .g-arch{width:min(calc(100% - var(--gutter) * 2),640px);margin:0 auto}
 .g-arch .g-frame{border-radius:999px 999px 0 0}
 /* laid like stones: each photo held to one edge of the screen, the next one on the other edge, rising beside it */
-.g-r,.g-l{width:44vw}
+.g-r,.g-l{width:48vw}
 .g-r{margin-left:auto}
 .g-l{margin-right:auto}
 .g-arch+.g{margin-top:clamp(80px,9vw,140px)}
-.g-r+.g-l,.g-l+.g-r{margin-top:-22vw}
+.g-r+.g-l,.g-l+.g-r{margin-top:-24vw}
 /* one photo breaks out to the full width of the screen, settling from a slow zoom */
 @media (prefers-reduced-motion: no-preference){
   .g-arch .g-frame{animation:focusIn 1.8s var(--ease) .6s both}
@@ -501,7 +501,7 @@ body{transition:background-color .2s linear}
 }
 @keyframes focusIn{from{opacity:0;filter:blur(16px)}to{opacity:1;filter:none}}
 @media (max-width:760px){
-  .g-r,.g-l{width:64vw}
+  .g-r,.g-l{width:75vw}
   .g-arch+.g{margin-top:64px}
   .g-r+.g-l,.g-l+.g-r{margin-top:20px}
 }
@@ -526,7 +526,7 @@ body{transition:background-color .2s linear}
 @keyframes draw{from{transform:scaleY(0)}to{transform:none}}
 
 @media (max-width:760px){
-  .col-grid{--cg:22px}
+  .col-grid{--cg:30px}
   .col-grid:not(.laid){columns:2}
   .col-meta{flex-direction:column;align-items:flex-start;gap:2px;padding-top:12px}
   .col-name{font-size:22px}

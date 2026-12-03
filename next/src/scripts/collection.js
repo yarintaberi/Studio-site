@@ -5,7 +5,7 @@
   var cards = [].slice.call(document.querySelectorAll('.col-card'));
   var grid = document.getElementById('colGrid');
 
-  // laid like stones: deal the gowns, in order, each into the column that is shortest so far
+  // laid like stones: the gowns go across the columns in order, and every second column starts half a frame lower
   var cols = 0;
   function lay(force) {
     var n = innerWidth <= 760 ? 2 : 3;
@@ -13,19 +13,26 @@
     cols = n;
     var holders = [];
     for (var i = 0; i < n; i++) { var c = document.createElement('div'); c.className = 'col-col'; holders.push(c); }
-    var heights = holders.map(function () { return 0; });
     grid.classList.add('laid');
     grid.textContent = '';
     holders.forEach(function (h) { grid.appendChild(h); });
+    var k = 0;
     cards.forEach(function (card) {
       if (card.hidden) { holders[0].appendChild(card); return; }
-      var k = heights.indexOf(Math.min.apply(null, heights));
-      holders[k].appendChild(card);
-      var ar = (card.style.getPropertyValue('--ar') || '3/4').split('/');
-      heights[k] += ar[1] / ar[0] + .25;
+      holders[k % n].appendChild(card); k++;
     });
+    offset();
   }
-  if (grid) { lay(); addEventListener('resize', function () { lay(); }); }
+  // half of one frame plus one gap, so the frames sit exactly between their neighbours
+  function offset() {
+    var cols = grid.querySelectorAll('.col-col');
+    var first = grid.querySelector('.col-card:not([hidden])');
+    if (!first) return;
+    var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    var half = (first.offsetHeight + gap) / 2;
+    [].forEach.call(cols, function (c, i) { c.style.paddingTop = i % 2 ? half.toFixed(1) + 'px' : ''; });
+  }
+  if (grid) { lay(); addEventListener('resize', function () { lay(); offset(); }); addEventListener('load', offset); }
 
   // gowns that enter the screen together still arrive one at a time, in reading order
   if (!calm && 'IntersectionObserver' in window) {
