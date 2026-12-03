@@ -11,7 +11,6 @@ const d = dress.data;
 const no = dressNo(d.order, d.year);
 const photos: string[] = d.photos;
 const share = d.cover.replace(/^\/images\//, '');
-const rhythm = ['start', 'end', 'center'];
 ---
 <Base lang={lang} title={`${d.name} ${no}`} description={d.line} ogImage={share}>
   <a class="dz-back" href={link(lang, 'collections/')}><span aria-hidden="true">{t.back}</span>{t.dress.back}</a>
@@ -24,14 +23,14 @@ const rhythm = ['start', 'end', 'center'];
     <i class="dz-rule" aria-hidden="true"></i>
   </section>
 
-  <!-- The gallery: photos one under another in an editorial rhythm (arch, aside, full width, the other side,
-       centred). Each comes into focus as it rises into view, the way the words do; a quiet counter keeps the place. -->
+  <!-- The gallery: the first photo centred in the arch, then the rest laid like stones, held to the edge of the
+       screen, once on the right and once on the left. Each comes into focus as it rises into view. -->
   <section class="gal" id="gal" aria-label={d.name}>
     {photos.map((src, i) => (
-      <figure class:list={['g', `g-${i === 0 ? 'arch' : rhythm[(i - 1) % rhythm.length]}`]} data-i={i}
-        style={i === 0 ? `view-transition-name:dress-${dress.id}` : undefined}>
+      <figure class:list={['g', i === 0 ? 'g-arch' : i % 2 ? 'g-r' : 'g-l']} data-i={i}
+        style={i === 0 ? `view-transition-name:dress-${dress.id};view-transition-class:dress` : undefined}>
         <div class="g-frame">
-          <img src={src} srcset={srcset(src)} sizes={i % 4 === 2 ? '100vw' : '(max-width:760px) 100vw, 760px'}
+          <img src={src} srcset={srcset(src)} sizes={i === 0 ? '(max-width:760px) 100vw, 640px' : '(max-width:760px) 70vw, 46vw'}
             alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
         </div>
       </figure>
