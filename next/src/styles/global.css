@@ -240,6 +240,10 @@ footer{border-top:1px solid var(--line);padding-block:44px 28px;padding-left:var
 ::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(root){animation:vtIn .9s var(--ease) .1s both}
 ::view-transition-group(*){animation-duration:.9s;animation-timing-function:var(--ease)}
+/* the gown's photo fills the moving frame instead of stretching between the two shapes */
+::view-transition-old(*.dress),::view-transition-new(*.dress){height:100%;width:100%;object-fit:cover;object-position:50% 20%}
+::view-transition-new(*.dress){animation-duration:.6s}
+html.vt .g-arch .g-frame{animation:none!important}
 @keyframes vtOut{to{opacity:0;transform:translateY(-1.5vh);filter:blur(6px)}}
 @keyframes vtIn{from{opacity:0;transform:translateY(2.5vh)}}
 @media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}
@@ -434,11 +438,13 @@ body{transition:background-color .2s linear}
 .col-filter button{font:inherit;font-size:14px;letter-spacing:.06em;color:var(--ink-soft);background:none;border:1px solid transparent;border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer;transition:border-color .4s ease,color .4s ease}
 .col-filter button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
 .col-filter sup{font-size:10px;margin-inline-start:4px}
-.col-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(56px,6.5vw,104px);align-items:start;max-width:1320px;margin:0 auto;padding:0 var(--gutter) clamp(120px,14vw,200px)}
+.col-grid{display:flex;align-items:flex-start;gap:var(--cg);max-width:1320px;margin:0 auto;padding:0 var(--gutter) clamp(120px,14vw,200px);--cg:clamp(40px,5vw,80px)}
+/* laid like stones: the script deals the gowns into columns, each to the shortest one; every gap is the same */
+.col-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--cg)}
+.col-grid:not(.laid){display:block;columns:3;column-gap:var(--cg)}
+.col-grid:not(.laid) .col-card{break-inside:avoid;margin-bottom:var(--cg)}
 .col-card{display:block;min-width:0}
-/* laid like stones: the middle column sits half a step lower; every gap stays the same */
-.col-card:nth-child(3n+2){margin-top:clamp(90px,11vw,180px)}
-.col-ph{position:relative;overflow:hidden;background:var(--plaster-deep);aspect-ratio:3/4;border-radius:0;transition:border-radius 1s var(--ease)}
+.col-ph{position:relative;overflow:hidden;background:var(--plaster-deep);aspect-ratio:var(--ar,3/4);border-radius:0;transition:border-radius 1s var(--ease)}
 /* each gown arrives on its own, one after another, even when several enter the screen together */
 @media (prefers-reduced-motion: no-preference){
   html.motion .col-card[data-seq]{opacity:0;transform:translateY(26px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease)}
@@ -449,11 +455,11 @@ body{transition:background-color .2s linear}
   html.motion .col-card[data-seq].is-in .col-ph img:first-child{filter:none}
 }
 /* pointing at a gown softens its frame into the atelier's arch */
-.col-card:hover .col-ph{border-radius:999px 999px 0 0}
+@media (hover:hover) and (pointer:fine){.col-card:hover .col-ph{border-radius:999px 999px 0 0}}
 .col-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),opacity .9s ease}
 .col-ph .alt{opacity:0}
-.col-card:hover .col-ph img{transform:scale(1.04)}
-.col-card:hover .col-ph .alt{opacity:1}
+@media (hover:hover) and (pointer:fine){.col-card:hover .col-ph img{transform:scale(1.04)}
+.col-card:hover .col-ph .alt{opacity:1}}
 .col-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:16px}
 .col-num{font-size:12.5px;color:var(--ink-soft)}
 .col-name{font-size:clamp(24px,2.2vw,34px);line-height:1.1;text-align:var(--start)}
@@ -474,16 +480,19 @@ body{transition:background-color .2s linear}
 .dz-name .ch{display:inline-block;white-space:pre}
 .dz-rule{width:1px;height:56px;background:var(--ink);opacity:.5;transform-origin:top}
 /* the gallery: an editorial rhythm, each photo focusing in as it rises */
-.gal{position:relative;display:grid;gap:clamp(64px,10vw,160px);padding:0 var(--gutter);max-width:1320px;margin:0 auto}
-.g{margin:0;position:relative;display:grid;gap:12px}
+.gal{position:relative;display:flow-root}
+.g{margin:0;position:relative}
 .g-frame{overflow:hidden;background:var(--plaster-deep)}
 /* every photograph whole, at its own proportions: nothing cropped */
 .g img{width:100%;height:auto;display:block;will-change:filter}
-.g-arch{justify-self:center;width:min(100%,640px)}
+.g-arch{width:min(calc(100% - var(--gutter) * 2),640px);margin:0 auto}
 .g-arch .g-frame{border-radius:999px 999px 0 0}
-.g-start{justify-self:start;width:min(64%,580px)}
-.g-end{justify-self:end;width:min(64%,580px)}
-.g-center{justify-self:center;width:min(64%,580px)}
+/* laid like stones: each photo held to one edge of the screen, the next one on the other edge, rising beside it */
+.g-r,.g-l{width:44vw}
+.g-r{margin-left:auto}
+.g-l{margin-right:auto}
+.g-arch+.g{margin-top:clamp(80px,9vw,140px)}
+.g-r+.g-l,.g-l+.g-r{margin-top:-22vw}
 /* one photo breaks out to the full width of the screen, settling from a slow zoom */
 @media (prefers-reduced-motion: no-preference){
   .g-arch .g-frame{animation:focusIn 1.8s var(--ease) .6s both}
@@ -492,8 +501,9 @@ body{transition:background-color .2s linear}
 }
 @keyframes focusIn{from{opacity:0;filter:blur(16px)}to{opacity:1;filter:none}}
 @media (max-width:760px){
-  .gal{padding:0 14px;gap:56px}
-  .g-start,.g-end,.g-center{width:86%}
+  .g-r,.g-l{width:64vw}
+  .g-arch+.g{margin-top:64px}
+  .g-r+.g-l,.g-l+.g-r{margin-top:20px}
 }
 .dz-close{display:grid;justify-items:center;gap:28px;margin-top:clamp(90px,12vw,170px);padding:0 var(--gutter)}
 .dz-seal{width:clamp(56px,5vw,72px);height:auto}
@@ -516,9 +526,8 @@ body{transition:background-color .2s linear}
 @keyframes draw{from{transform:scaleY(0)}to{transform:none}}
 
 @media (max-width:760px){
-  .col-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 22px}
-  .col-card:nth-child(3n+2){margin-top:0}
-  .col-card:nth-child(even){margin-top:90px}
+  .col-grid{--cg:22px}
+  .col-grid:not(.laid){columns:2}
   .col-meta{flex-direction:column;align-items:flex-start;gap:2px;padding-top:12px}
   .col-name{font-size:22px}
   .dz-back{top:calc(70px + env(safe-area-inset-top,0px))}

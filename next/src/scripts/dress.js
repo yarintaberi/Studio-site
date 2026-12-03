@@ -22,7 +22,7 @@
     });
   }
 
-  var state = figs.map(function () { return calm ? 1 : 0; }), lineCur = calm ? 1 : 0;
+  var state = figs.map(function (f, i) { return calm || i === 0 ? 1 : 0; }), lineCur = calm ? 1 : 0;
   function frame() {
     var vh = innerHeight, k = calm || !fine ? 1 : .2;
     if (!calm) figs.forEach(function (f, i) {

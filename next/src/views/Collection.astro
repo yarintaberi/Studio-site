@@ -6,6 +6,8 @@ import { current } from '../lines';
 const { lang = 'he' } = Astro.props as { lang?: Lang };
 const t = ui[lang];
 const dresses = (await getCollection('dresses', (d) => d.data.collection === current.id)).sort((a, b) => a.data.order - b.data.order);
+// stones of a few heights, so the columns interlock instead of lining up in rows
+const shapes = ['4/5', '3/5', '3/4', '3/5', '4/5', '3/4'];
 const count = (c: string) => dresses.filter((d) => d.data.category === c).length;
 const cats = [
   { key: 'all', label: t.col.all, n: dresses.length },
@@ -29,8 +31,8 @@ const cats = [
 
   <section class="col-grid" id="colGrid" aria-label={t.col.label}>
     {dresses.map((d, i) => (
-      <a class="col-card" href={link(lang, `dresses/${d.id}/`)} data-cat={d.data.category} data-seq>
-        <div class="col-ph" style={`view-transition-name:dress-${d.id}`}>
+      <a class="col-card" href={link(lang, `dresses/${d.id}/`)} data-cat={d.data.category} data-seq style={`--ar:${shapes[i % shapes.length]}`}>
+        <div class="col-ph" style={`view-transition-name:dress-${d.id};view-transition-class:dress`}>
           <img src={d.data.cover} alt={d.data.alt[lang]} loading={i < 3 ? 'eager' : 'lazy'} decoding="async">
           {d.data.photos[1] && <img class="alt" src={d.data.photos[1]} alt="" loading="lazy" decoding="async">}
         </div>

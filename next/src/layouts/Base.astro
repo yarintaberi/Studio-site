@@ -49,6 +49,8 @@ const nav = [
   <meta property="og:image" content={new URL(`${base}/images/${ogImage}`, Astro.site).href}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang={t.other.lang} href={otherHref}>
+  <!-- arriving through the page transition: the photo that flew in should not fade in a second time -->
+  <script is:inline>addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt'); });</script>
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/oxe0xsz.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">

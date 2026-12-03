@@ -3,6 +3,29 @@
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var cards = [].slice.call(document.querySelectorAll('.col-card'));
+  var grid = document.getElementById('colGrid');
+
+  // laid like stones: deal the gowns, in order, each into the column that is shortest so far
+  var cols = 0;
+  function lay(force) {
+    var n = innerWidth <= 760 ? 2 : 3;
+    if (n === cols && !force) return;
+    cols = n;
+    var holders = [];
+    for (var i = 0; i < n; i++) { var c = document.createElement('div'); c.className = 'col-col'; holders.push(c); }
+    var heights = holders.map(function () { return 0; });
+    grid.classList.add('laid');
+    grid.textContent = '';
+    holders.forEach(function (h) { grid.appendChild(h); });
+    cards.forEach(function (card) {
+      if (card.hidden) { holders[0].appendChild(card); return; }
+      var k = heights.indexOf(Math.min.apply(null, heights));
+      holders[k].appendChild(card);
+      var ar = (card.style.getPropertyValue('--ar') || '3/4').split('/');
+      heights[k] += ar[1] / ar[0] + .25;
+    });
+  }
+  if (grid) { lay(); addEventListener('resize', function () { lay(); }); }
 
   // gowns that enter the screen together still arrive one at a time, in reading order
   if (!calm && 'IntersectionObserver' in window) {
@@ -31,6 +54,7 @@
       buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       var apply = function () {
         cards.forEach(function (c) { c.hidden = key !== 'all' && c.dataset.cat !== key; if (!c.hidden) c.classList.add('is-in'); });
+        lay(true);
       };
       // the grid reflows with a soft crossfade where the browser supports view transitions
       if (document.startViewTransition && !calm) document.startViewTransition(apply); else apply();
