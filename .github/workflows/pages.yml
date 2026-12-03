@@ -1,5 +1,5 @@
-# Temporary preview on GitHub Pages until the site moves to its own domain
-name: Preview on GitHub Pages
+# The site on GitHub Pages, until it moves to its own domain
+name: Site on GitHub Pages
 
 on:
   push:
@@ -29,12 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node scripts/prefix-base.mjs
-      # the next version of the site (next/), previewed unlinked at /v3/ until it replaces the current one
-      - name: Build next version into /v3/
-        working-directory: next
-        env:
-          BASE: /Studio-site/v3/
-        run: npm ci && npm run build && node scripts/prefix-base.mjs && rm -rf ../dist/v3 && cp -r dist ../dist/v3
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

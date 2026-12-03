@@ -9,31 +9,6 @@
 
   var figs = [].slice.call(document.querySelectorAll('.g'));
 
-  // full-screen viewer: opens on the photo you tapped, swipes sideways between photos
-  var lb = document.getElementById('lb'), track = document.getElementById('lbTrack');
-  if (lb && lb.showModal) {
-    var open = function (i) {
-      lb.showModal();
-      track.scrollLeft = 0;
-      var item = track.children[i];
-      track.scrollTo({ left: item.offsetLeft - track.offsetLeft, behavior: 'instant' });
-      requestAnimationFrame(function () { lb.classList.add('on'); });
-    };
-    var close = function () { lb.classList.remove('on'); setTimeout(function () { lb.close(); }, calm ? 0 : 450); };
-    figs.forEach(function (f, i) {
-      var frame = f.querySelector('.g-frame');
-      frame.addEventListener('click', function () { open(i); });
-      frame.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
-    });
-    document.getElementById('lbClose').addEventListener('click', close);
-    lb.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
-    lb.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      var dir = (e.key === 'ArrowRight' ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1);
-      track.scrollBy({ left: dir * track.clientWidth, behavior: calm ? 'instant' : 'smooth' });
-    });
-  }
-
   // the closing line comes into focus word by word, like everywhere else
   var line = document.querySelector('[data-focus]'), spans = [];
   if (line && !calm) {

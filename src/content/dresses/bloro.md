@@ -1,11 +1,9 @@
 ---
 name: "Bloro"
-nameHe: "[שם השמלה]"
 category: evening
+order: 2
 cover: /images/bloro.webp
 photos: [/images/bloro.webp, /images/bodice.webp, /images/skirt.webp]
-fabric: "[בד]"
-details: "מחוך מובנה וחצאית טול שקופה עם פרחים תפורים"
-order: 2
+line: "A sculpted bodice above a veil of sewn florals."
+alt: { he: "מחוך מובנה וחצאית טול שקופה עם פרחים תפורים", en: "Structured bodice and sheer tulle skirt with sewn flowers" }
 ---
-[תיאור קצר של השמלה]
