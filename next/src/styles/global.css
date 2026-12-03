@@ -486,6 +486,27 @@ body{transition:background-color .2s linear}
 .g-frame{overflow:hidden;background:var(--plaster-deep)}
 /* every photograph whole, at its own proportions: nothing cropped */
 .g img{width:100%;height:auto;display:block;will-change:filter}
+.g-frame[role="button"]{cursor:zoom-in}
+/* full-screen viewer */
+.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--plaster);color:var(--ink);opacity:0;transition:opacity .45s var(--ease)}
+.lb::backdrop{background:transparent}
+.lb.on{opacity:1}
+.lb-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-item{flex:0 0 100%;height:100%;margin:0;display:grid;place-items:center;scroll-snap-align:center;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.lb-item img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;filter:blur(12px);transform:scale(.97);transition:filter .7s var(--ease),transform .9s var(--spring)}
+.lb.on .lb-item img{filter:none;transform:none}
+.lb-close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:14px;width:44px;height:44px;background:none;border:0;cursor:pointer;color:var(--ink)}
+.lb-close span{position:absolute;top:50%;left:10px;width:24px;height:1px;background:currentColor}
+.lb-close span:first-child{transform:rotate(45deg)}
+.lb-close span:last-child{transform:rotate(-45deg)}
+@media (prefers-reduced-motion: reduce){.lb,.lb-item img{transition:none;filter:none;transform:none}}
+/* a light press under the finger, like a well-made app */
+@media (hover:none){
+  .col-ph,.g-frame,.tease-row,.tease-go,.text-link,.btn-line,.dz-next{transition:transform .5s var(--spring)}
+  .col-card:active .col-ph,.g-frame:active,.tease-row:active,.dz-next:active{transform:scale(.985)}
+  .tease-go:active,.text-link:active,.btn-line:active{transform:scale(.97)}
+}
 .g-arch{width:min(calc(100% - var(--gutter) * 2),640px);margin:0 auto}
 .g-arch .g-frame{border-radius:999px 999px 0 0}
 /* laid like stones: each photo held to one edge of the screen, the next one on the other edge, rising beside it */

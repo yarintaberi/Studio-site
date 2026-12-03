@@ -40,7 +40,7 @@ export const ui = {
       title: 'הקולקציה', count: (n: number) => `${n} שמלות`, sub: '[משפט קצר על הקולקציה: ההשראה, החומרים, התחושה]',
       all: 'הכל', filter: 'סינון לפי סוג', view: 'לצפייה', label: 'שמלות', description: 'הקולקציה של Yarin Taberi: שמלות ערב וכלה בתפירה אישית.',
     },
-    dress: { back: 'חזרה לקולקציה', next: 'השמלה הבאה', photo: (name: string, i: number) => `${name}, תמונה ${i}` },
+    dress: { back: 'חזרה לקולקציה', next: 'השמלה הבאה', open: 'הגדלת התמונה', close: 'סגירה', photo: (name: string, i: number) => `${name}, תמונה ${i}` },
     form: {
       title: 'פגישה פרטית באטלייה', intro: 'הפגישות באטלייה בתיאום מראש בלבד. השאירי פרטים ונחזור אלייך לתיאום.',
       name: 'שם מלא', phone: 'טלפון', date: 'תאריך האירוע', type: 'מה את מחפשת', types: ['שמלת כלה', 'שמלת ערב', 'עוד לא יודעת'], send: 'שליחה',
@@ -103,7 +103,7 @@ export const ui = {
       title: 'The Collection', count: (n: number) => `${n} pieces`, sub: '[A short line about the collection: the inspiration, the materials, the feeling]',
       all: 'All', filter: 'Filter by type', view: 'View', label: 'Gowns', description: 'The Yarin Taberi collection: made-to-measure evening and bridal gowns.',
     },
-    dress: { back: 'Back to the collection', next: 'Next piece', photo: (name: string, i: number) => `${name}, photo ${i}` },
+    dress: { back: 'Back to the collection', next: 'Next piece', open: 'Enlarge photo', close: 'Close', photo: (name: string, i: number) => `${name}, photo ${i}` },
     form: {
       title: 'A private appointment at the atelier', intro: 'Appointments at the atelier are by arrangement only. Leave your details and we will be in touch.',
       name: 'Full name', phone: 'Phone', date: 'Event date', type: 'You are looking for', types: ['A bridal gown', 'An evening gown', 'Not sure yet'], send: 'Send',

@@ -29,13 +29,21 @@ const share = d.cover.replace(/^\/images\//, '');
     {photos.map((src, i) => (
       <figure class:list={['g', i === 0 ? 'g-arch' : i % 2 ? 'g-r' : 'g-l']} data-i={i}
         style={i === 0 ? `view-transition-name:dress-${dress.id};view-transition-class:dress` : undefined}>
-        <div class="g-frame">
+        <div class="g-frame" role="button" tabindex="0" aria-label={t.dress.open}>
           <img src={src} srcset={srcset(src)} sizes={i === 0 ? '(max-width:760px) 100vw, 640px' : '(max-width:760px) 70vw, 46vw'}
             alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async">
         </div>
       </figure>
     ))}
   </section>
+
+  <!-- Full screen: tap a photo to see it whole on its own, swipe (or use the arrow keys) to move between them -->
+  <dialog class="lb" id="lb" aria-label={d.name}>
+    <div class="lb-track" id="lbTrack">
+      {photos.map((src, i) => <figure class="lb-item"><img src={src} alt={i === 0 ? d.alt[lang] : t.dress.photo(d.name, i + 1)} loading="lazy" decoding="async"></figure>)}
+    </div>
+    <button class="lb-close" id="lbClose" type="button" aria-label={t.dress.close}><span></span><span></span></button>
+  </dialog>
 
   <div class="dz-close" data-reveal>
     <img class="dz-seal" src="/images/monogram-emboss.png" alt="" aria-hidden="true">
